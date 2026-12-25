@@ -2,7 +2,7 @@
 ipv6: true
 close_connections_on_policy_change: true
 proxy_latency_test_url: http://www.gstatic.com/generate_204
-direct_latency_test_url: http://wifi.vivo.com.cn/generate_204
+direct_latency_test_url: https://captive.apple.com
 hijack_dns:
   - "*"
 bypass_tunnel_proxy:

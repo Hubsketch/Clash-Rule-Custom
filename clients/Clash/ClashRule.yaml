@@ -267,7 +267,7 @@ proxy-groups:
   - name: 直连
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Direct.png'
-    url: http://wifi.vivo.com.cn/generate_204
+    url: https://captive.apple.com
     proxies: ['🇨🇳 直连 | 双栈', '🇨🇳 直连 | IPv4优先', '🇨🇳 直连 | IPv6优先', '🇨🇳 直连 | 仅IPv4', '🇨🇳 直连 | 仅IPv6']
   - name: AdBlock
     type: select
