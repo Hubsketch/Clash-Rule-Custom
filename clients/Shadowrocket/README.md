@@ -9,13 +9,13 @@
 **CDN 镜像（国内推荐）**
 
 ```text
-https://cdn.jsdmirror.com/gh/kanwox/Proxy-Rule@main/clients/Shadowrocket/Shadowrocket.conf
+https://cdn.jsdmirror.com/gh/Hubsketch/Clash-Rule-Custom@main/clients/Shadowrocket/Shadowrocket.conf
 ```
 
 **GitHub 原链**
 
 ```text
-https://raw.githubusercontent.com/kanwox/Proxy-Rule/main/clients/Shadowrocket/Shadowrocket.conf
+https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/Shadowrocket/Shadowrocket.conf
 ```
 
 ## 使用步骤

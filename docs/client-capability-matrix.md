@@ -24,20 +24,20 @@
 
 - **最低版本**：mihomo ≥ 1.19.29（完整配置使用 `override-expr` 需 1.19.29+，覆写脚本需 ≥ 1.19.28，推荐 ≥ 1.19.35），适用 Clash Verge Rev、Clash Party 等内核客户端及命令行运行。
 - **使用格式**：
-  - **覆写脚本（`ClashRule.js`）**：接入节点平铺订阅，按订阅动态建组（至多 23 个地区），支持脚本级节点清洗、指纹补全与顶部参数调整。
-  - **完整配置（`ClashRule.yaml`）**：通过 `proxy-providers` 接入订阅，内置香港 / 日本 / 新加坡 / 台湾 / 美国五区 `url-test` 组；通过 `override-expr` 为未指定指纹的 TLS / REALITY 节点条件注入 `client-fingerprint: chrome`，并为未设 `ip-version` 的节点补全 `dual`。
+  - **覆写脚本（`ClashRule.js`）**：接入节点平铺订阅，按订阅动态建组（至多 23 个地区），支持自定义 `GLOBAL`、隐藏式全局 `智能选择`（`url-test`）、5 档 `直连`、`AdBlock`（支持 `PASS`）、链式代理、分组 DoH 出口一致与顶部参数调整。
+  - **完整配置（`ClashRule.yaml`）**：通过 `proxy-providers` 接入订阅，内置自定义 `GLOBAL`、隐藏式全局 `智能选择`、5 档 `直连`、`AdBlock`（支持 `PASS`）、分组 DoH 出口一致与五区 `url-test` 组；通过 `override-expr` 为未指定指纹的 TLS / REALITY 节点条件注入 `client-fingerprint: chrome`，并为未设 `ip-version` 的节点补全 `dual`。
 - **规则格式**：使用本仓 `mrs/{domain,ip}/*.mrs` 二进制规则（21 个域名集含 `synology`、国内分发直连集 `games-download-cn` / `apple-cn` / `microsoft-cn` 与聚合 `tv-domain`，外加 3 个 IP 集），关闭 `geo-auto-update`。
-- **去广告与 DNS**：在 DNS 层通过 `rcode://name_error` 拒答广告域，默认每 24 小时更新；默认使用国内 IP-DoH + 海外代理 DoH，NTP 域名定向明文国内 DNS；支持 `#h3=true` 与 `quic://`，**不支持 `h3://` scheme**。
+- **去广告与 DNS**：默认在规则层经 `AdBlock` 策略组拦截广告（可选 `REJECT` / `REJECT-DROP` / `PASS`），可按需启用 DNS 层 `rcode://name_error` 拦截；默认使用国内 IP-DoH + 海外代理 DoH（11 个代理业务组按策略组出站），NTP 域名定向明文国内 DNS；支持 `#h3=true` 与 `quic://`，**不支持 `h3://` scheme**。
 - **QUIC 与注意点**：默认放行 QUIC（脚本版可开启 `BLOCK_QUIC` 仅阻断境外 UDP/443）；Android 端建议关闭系统“严格私人 DNS”。
 
 ### Concord
 
 - **最低版本**：Concord 内核客户端（上游 `concord-net/concord`，如 FlClash 等）及命令行运行。
 - **使用格式**：
-  - **覆写脚本（`ConcordRule.js`）**：接入节点平铺订阅，按订阅动态建组（至多 23 个地区），默认原生 `smart`（支持 `SMART_POLICY_PRIORITY`，也可切为 `url-test`），并清理不兼容字段与异常 hosts 环路。
-  - **完整配置（`ConcordRule.yaml`）**：通过 `proxy-providers` 接入订阅，内置香港 / 日本 / 新加坡 / 台湾 / 美国五区原生 `smart` 组；REALITY 节点需在订阅中自带 `client-fingerprint`。
+  - **覆写脚本（`ConcordRule.js`）**：接入节点平铺订阅，按订阅动态建组（至多 23 个地区），默认原生 `smart`（自带低/高倍率 `SMART_POLICY_PRIORITY` 权重，也可切为 `url-test`），支持自定义 `GLOBAL`、隐藏式全局 `智能选择`、5 档 `直连`、`AdBlock`（支持 `PASS`）、链式代理与分组 DoH 出口一致，并清理不兼容字段与异常 hosts 环路。
+  - **完整配置（`ConcordRule.yaml`）**：通过 `proxy-providers` 接入订阅，内置自定义 `GLOBAL`、隐藏式全局 `智能选择`、5 档 `直连`、`AdBlock`（支持 `PASS`）、分组 DoH 出口一致与五区原生 `smart` 组（含默认 `policy-priority`）；REALITY 节点需在订阅中自带 `client-fingerprint`。
 - **规则格式**：同 Clash，使用本仓 `mrs/{domain,ip}/*.mrs` 二进制规则（21 个域名集与 3 个 IP 集），关闭 `geo-auto-update`。
-- **去广告与 DNS**：同 Clash，DNS 层拦截广告（每 24 小时更新），支持 `#h3=true` 与 `quic://`，**不支持 `h3://` scheme**；脚本版过滤内核不支持的 DNS 协议前缀。
+- **去广告与 DNS**：同 Clash，默认规则层经 `AdBlock` 拦截广告（可切 `PASS` 放行），可选 DNS 层拦截；支持 `#h3=true` 与 `quic://`，**不支持 `h3://` scheme**；脚本版过滤内核不支持的 DNS 协议前缀。
 - **QUIC 与注意点**：默认放行 QUIC（脚本版可开启 `BLOCK_QUIC`）；固定 `dns.listen` 为 `127.0.0.1:1053`。
 
 ### Stash
@@ -45,28 +45,28 @@
 - **最低版本**：iOS / iPadOS / tvOS 3.6+、macOS 4.3+（`pre-matching` 需 5.0+，`smart` 组与 `REJECT` 重试风暴自动升级需 5.1+）。
 - **规则格式**：使用本仓 `mrs/{domain,ip}/*.mrs` 二进制规则（21 个域名集含 `synology`、国内分发直连集 `games-download-cn` / `apple-cn` / `microsoft-cn` 与聚合 `tv-domain`，外加 3 个 IP 集）；`cn-ip` 显式保留 `no-resolve` 避免移动端同步解析阻塞。
 - **去广告与 DNS**：DNS 层通过 `rcode://name_error` 拦截广告，规则层使用 `REJECT,no-track`（每 24 小时更新）；采用 2 路加密 DNS 并发解析（含 DoH3），局域网与门户域名交给 `system`，NTP 域名定向明文国内 DNS。
-- **QUIC 与注意点**：默认拦截代理出站 QUIC、放行直连 QUIC；固定 5 大地区组且全部策略组开启 `lazy: true`；**空地区组会静默降级为 `DIRECT`**，订阅不含香港节点时须切换 `代理` 首选或删减空地区组；Tunnel IPv6 需在客户端界面手动开启。
+- **QUIC 与注意点**：默认拦截代理出站 QUIC、放行直连 QUIC；内置隐藏式全局 `智能选择`（`url-test`）与 5 大地区组且全部策略组开启 `lazy: true`；**空地区组会静默降级为 `DIRECT`**，订阅不含香港节点时须切换 `代理` 首选或删减空地区组；Tunnel IPv6 需在客户端界面手动开启。
 
 ### Egern
 
 - **最低版本**：`2.20.0+`（需支持 `smart` 策略组、`hidden` / `flatten` 载体组与 `proxy_nameservers`；系统需 iOS / iPadOS 16+、macOS 13+ Apple Silicon 或 visionOS 1.0+）。
 - **规则格式**：全部 22 条规则统一采用本仓原生 `egern/*.yaml`（含 `synology`、国内分发直连集 `games-download-cn` / `apple-cn` / `microsoft-cn`、聚合 `tv`、`cn` 与 `cn-ip`）。
 - **去广告与 DNS**：`dns.forward` 使用 `egern/ads.yaml` 拒绝广告（24 小时更新），`egern/synology.yaml`、国内分发直连集与 `egern/cn.yaml` 走国内加密 DNS（启用 `h3://` + DoH），NTP 与局域网/门户域名走 `bootstrap`（含系统与国内公共 DNS）/ `system`，海外查询仅用 DoH 经 `代理`；`dns.block_ips` 仅拦截 `0.0.0.0`。
-- **QUIC 与注意点**：遵循原生三层 `block_quic` 默认策略——TCP 代理默认拦截 QUIC，UDP 代理默认放行；隐藏载体组 `订阅节点`（`hidden: true`）通过 `flatten: true` 供 `静态` 与 5 大 `smart` 地区组复用；同时配置 `bypass_tunnel_proxy` 与 `vif_excluded_routes`。
+- **QUIC 与注意点**：遵循原生三层 `block_quic` 默认策略——TCP 代理默认拦截 QUIC，UDP 代理默认放行；隐藏载体组 `订阅节点`（`hidden: true`）通过 `flatten: true` 供 `静态`、隐藏式全局 `智能选择` 与 5 大 `smart` 地区组复用，全部 `smart` 组共享 `&smart_priorities` 倍率权重（`<1` 优先、`>1` 降权）；同时配置 `bypass_tunnel_proxy` 与 `vif_excluded_routes`。
 
 ### Surge
 
 - **最低版本**：iOS 5.14.6+ / Mac 5.10.3+（Mac 图标需 6.5.0+，`category=` 需 iOS 5.23+ / Mac 6.10+；Surge Mac 6.11+ / iOS 6.0+ 自动切换自适应 QUIC）。
 - **规则格式**：20 个域名规则集使用原生 `DOMAIN-SET`（本仓 `domain-set/*.list`，开启 `extended-matching`），`telegram-ip` 与 `cn-ip` 使用 `RULE-SET`（本仓 `surge/*.list`）；局域网使用内置 `SYSTEM` / `LAN` 规则集，关闭 `disable-geoip-db-auto-update`。
 - **去广告与 DNS**：广告规则采用 `DOMAIN-SET` 配合 `pre-matching` 预匹配拒答（24 小时更新）并关闭拒绝错误页；加密 DNS 启用 `h3://` 与 DoH 兜底，局域网与门户域名定向 `server:system`，NTP 域名定向明文国内 DNS。
-- **QUIC 与注意点**：通过 `#!REQUIREMENT CORE_VERSION>=6011000` 自动适配 Surge 5（`all-proxy`）与 Surge Mac 6.11+ / iOS 6.0+（`per-policy` 自适应）；Surge iOS 的 `smart` 组需要有效订阅授权，无授权请改为 `url-test`。
+- **QUIC 与注意点**：通过 `#!REQUIREMENT CORE_VERSION>=6011000` 自动适配 Surge 5（`all-proxy`）与 Surge Mac 6.11+ / iOS 6.0+（`per-policy` 自适应）；内置隐藏式全局 `智能选择` 与五区 `smart` 组（均配置低/高倍率 `policy-priority`，`<1` 优先、`>1` 降权）；Surge iOS 的 `smart` 组需要有效订阅授权，无授权请改为 `url-test`。
 
 ### Surfboard
 
 - **最低版本**：Android 2.36.0+（`update-interval` 始于 2.35.0，`encrypted-dns-server` 始于 2.36.0，`#!include` 始于 2.37.0）。
 - **规则格式**：20 个域名集使用原生 `DOMAIN-SET`（本仓 `domain-set/*.list`），IP 规则使用本仓 `surge/telegram-ip.list` 与带 `no-resolve` 的 `surge/cn-ip-no-resolve.list`；内置 Android Captive Portal 探测域直连。
 - **去广告与 DNS**：`[Host]` 使用 `DOMAIN-SET` 映射 `0.0.0.0, ::` 做 IPv4 / IPv6 双栈 DNS 层黑洞（无原生 `NXDOMAIN` 与 `pre-matching`），配合规则层纯域名 `DOMAIN-SET` 拦截（24 小时更新）；加密 DNS 启用 `h3://` 与 DoH，局域网与门户域名定向 `server:system`，NTP 域名定向明文国内 DNS。
-- **QUIC 与注意点**：规则层阻断 YouTube 与兜底流量的 QUIC 回落 TCP；不支持图标、`extended-matching`、`pre-matching` 与 `FINAL dns-failed`。
+- **QUIC 与注意点**：规则层阻断 YouTube 与兜底流量的 QUIC 回落 TCP；内置隐藏式全局 `智能选择`（`url-test`）；不支持图标、`extended-matching`、`pre-matching` 与 `FINAL dns-failed`。
 
 ### Loon
 

@@ -8,15 +8,15 @@
 
 点击名称查看说明与导入链接。Clash 与 Concord 同时提供覆写脚本（`.js`）与完整配置（`.yaml`）两种格式；其余客户端提供完整配置（Shadowrocket 可直接远程导入，其余按说明替换订阅链接）。
 
-- [Clash](./clients/Clash/README.md) — 适用 Clash Verge Rev、Clash Party 等 mihomo 内核，提供覆写脚本（`.js`）与完整配置（`.yaml`），内置自定义 `GLOBAL`、全局 `智能选择`、5 档 `直连`、`AdBlock`（支持 `PASS`）、链式代理与分组 DoH 出口一致
-- [Concord](./clients/Concord/README.md) — 适用 FlClash 等 Concord 内核，提供覆写脚本（`.js`）与完整配置（`.yaml`），默认采用原生 `smart` 策略，内置自定义 `GLOBAL`、全局 `智能选择`、5 档 `直连`、`AdBlock`（支持 `PASS`）、链式代理与分组 DoH 出口一致
-- [Shadowrocket](./clients/Shadowrocket/README.md) — 免改配置直接导入，使用 `DOMAIN-SET` 与多路加密 DNS
-- [Surge](./clients/Surge/README.md) — 内置五区 `smart` 优选与策略分组分类，兼容 Surge 5 / Surge 6
-- [Stash](./clients/Stash/README.md) — 使用 `.mrs` 二进制规则集，支持 DNS 层拦截广告
-- [Loon](./clients/Loon/README.md) — 国内外域名与 IP 分流全部使用原生规则
-- [Quantumult X](./clients/QuantumultX/README.md) — 远程规则均为原生格式直读（`opt-parser=false`）
-- [Egern](./clients/Egern/README.md) — 原生 YAML 配置与专属规则集，国内外 DNS 独立分流
-- [Surfboard](./clients/Surfboard/README.md) — 适用 Android，使用 `DOMAIN-SET` 规则集与加密 DNS
+- [Clash](./clients/Clash/README.md) — 适用 Clash Verge Rev、Clash Party 等 mihomo 内核，提供覆写脚本（`.js`）与完整配置（`.yaml`），支持自定义 `GLOBAL`、隐藏式全局 `智能选择`、5 档 `直连`、`AdBlock`（支持 `PASS`）、链式代理与分组 DoH 出口一致
+- [Concord](./clients/Concord/README.md) — 适用 FlClash 等 Concord 内核，提供覆写脚本（`.js`）与完整配置（`.yaml`），默认原生 `smart` 与倍率权重，支持自定义 `GLOBAL`、隐藏式全局 `智能选择`、5 档 `直连`、`AdBlock`（支持 `PASS`）、链式代理与分组 DoH 出口一致
+- [Shadowrocket](./clients/Shadowrocket/README.md) — 免改配置直接导入，使用 `DOMAIN-SET` 与多路加密 DNS（DNS 预匹配拦截广告）
+- [Surge](./clients/Surge/README.md) — 内置隐藏式全局 `智能选择` 与五区 `smart` 优选（含倍率权重），兼容 Surge 5 / Surge 6
+- [Stash](./clients/Stash/README.md) — 使用 `.mrs` 二进制规则集，内置隐藏式全局 `智能选择` 与 DNS 层广告拦截
+- [Loon](./clients/Loon/README.md) — 国内外域名与 IP 分流全部使用原生规则（客户端不支持隐藏策略组）
+- [Quantumult X](./clients/QuantumultX/README.md) — 远程规则均为原生格式直读（`opt-parser=false`，客户端不支持隐藏策略组）
+- [Egern](./clients/Egern/README.md) — 原生 YAML 配置与专属规则集，内置隐藏式全局 `智能选择` 与五区 `smart` 倍率权重，国内外 DNS 独立分流
+- [Surfboard](./clients/Surfboard/README.md) — 适用 Android，使用 `DOMAIN-SET` 规则集与加密 DNS，内置隐藏式全局 `智能选择`
 
 <details>
 <summary>展开复制全部客户端链接（国内 CDN / GitHub Raw）</summary>

@@ -9,13 +9,13 @@
 **CDN 镜像（国内推荐）**
 
 ```text
-https://cdn.jsdmirror.com/gh/kanwox/Proxy-Rule@main/clients/QuantumultX/QuantumultX.conf
+https://cdn.jsdmirror.com/gh/Hubsketch/Clash-Rule-Custom@main/clients/QuantumultX/QuantumultX.conf
 ```
 
 **GitHub 原链**
 
 ```text
-https://raw.githubusercontent.com/kanwox/Proxy-Rule/main/clients/QuantumultX/QuantumultX.conf
+https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/QuantumultX/QuantumultX.conf
 ```
 
 ## 使用步骤

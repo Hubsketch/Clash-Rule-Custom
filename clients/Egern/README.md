@@ -9,13 +9,13 @@
 **CDN 镜像（国内推荐）**
 
 ```text
-https://cdn.jsdmirror.com/gh/kanwox/Proxy-Rule@main/clients/Egern/Egern.yaml
+https://cdn.jsdmirror.com/gh/Hubsketch/Clash-Rule-Custom@main/clients/Egern/Egern.yaml
 ```
 
 **GitHub 原链**
 
 ```text
-https://raw.githubusercontent.com/kanwox/Proxy-Rule/main/clients/Egern/Egern.yaml
+https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/Egern/Egern.yaml
 ```
 
 ## 使用步骤

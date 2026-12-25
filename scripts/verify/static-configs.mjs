@@ -142,11 +142,14 @@ check("surge: DoH3+DoH、Surge 6 #!REQUIREMENT QUIC、category、20 DOMAIN-SET +
     assert.ok(!surge.includes('policy-regex-filter="'), "Surge policy-regex-filter 不应带双引号");
     const unquotedFilters = surge.match(/policy-regex-filter=\(\?i\)/g) || [];
     assert.equal(unquotedFilters.length, 20, "Surge 应有 20 个未加引号的 policy-regex-filter（1 订阅节点 + 14 业务/兜底 + 5 地区）");
+    assert.match(groupSection, /^代理 = select, 智能选择,/m, "Surge 代理首项应为 智能选择");
     assert.match(groupSection, /^订阅节点 = .*hidden=true/m, "Surge 订阅节点 隐藏载体组应配置 hidden=true");
+    assert.match(groupSection, /^智能选择 = smart, include-other-group="订阅节点", policy-priority="[^"]+", hidden=true$/m, "Surge 智能选择 应配置 hidden=true 与 policy-priority");
     for (const region of ["香港", "日本", "新加坡", "台湾", "美国"]) {
         const regionLine = groupSection.split("\n").find(l => l.startsWith(`${region} = `));
         assert.ok(regionLine && !regionLine.includes("hidden="), `Surge 地区组 ${region} 不应隐藏`);
         assert.ok(regionLine.includes(", category=地区,"), `Surge 地区组 ${region} 应配置 category=地区`);
+        assert.ok(regionLine.includes('policy-priority="'), `Surge 地区组 ${region} 应配置 policy-priority`);
     }
     const categoryTags = groupSection.match(/, category=(?:核心|常用服务|社媒影音|地区),/g) || [];
     assert.equal(categoryTags.length, 21, "Surge 21 个可见策略组应全部配置 category=");
@@ -213,10 +216,12 @@ check("surfboard: DoH3+DoH、20 DOMAIN-SET + 2 IP RULE-SET、cn-ip-no-resolve �
     );
 
     const groupSection = sliceSection(surfboard, "\n[Proxy Group]\n", "\n[Rule]\n", "Surfboard [Proxy Group]");
+    assert.match(groupSection, /^代理 = select, 智能选择,/m, "Surfboard 代理首项应为 智能选择");
+    assert.match(groupSection, /^智能选择 = url-test, .*hidden=true$/m, "Surfboard 智能选择 应配置 hidden=true");
     const httpUrlTests = groupSection.match(/url=http:\/\/www\.gstatic\.com\/generate_204/g) || [];
-    assert.equal(httpUrlTests.length, 5, "Surfboard 5 个地区 url-test 组均应使用 http:// 测速地址");
-    const noAlerts = groupSection.match(/,\s*no-alert=true$/gm) || [];
-    assert.equal(noAlerts.length, 5, "Surfboard 5 个地区 url-test 组均应开启 no-alert=true");
+    assert.equal(httpUrlTests.length, 6, "Surfboard 6 个 url-test 组（智能选择 + 5 地区）均应使用 http:// 测速地址");
+    const noAlerts = groupSection.match(/,\s*no-alert=true(?:,\s*hidden=true)?$/gm) || [];
+    assert.equal(noAlerts.length, 6, "Surfboard 6 个 url-test 组（智能选择 + 5 地区）均应开启 no-alert=true");
 
     const ruleSection = sliceSection(surfboard, "\n[Rule]\n", null, "Surfboard [Rule]");
     assertNoLegacyThirdPartySources(surfboard, "Surfboard");
@@ -572,6 +577,8 @@ check("stash: 2 路加密 DNS、select 组 lazy:true、本仓 .mrs（tv-domain/p
 
     const groupsBlock = sliceSection(stash, "\nproxy-groups:\n", "\nrule-providers:\n", "Stash proxy-groups:");
     assert.ok(!/^\s+url:/m.test(groupsBlock), "Stash url-test 组应由 provider benchmark-url 统一测速，不应冗余配置 url:");
+    assert.match(groupsBlock, /name: 代理[\s\S]*?proxies: \[智能选择,/, "Stash 代理首项应为 智能选择");
+    assert.match(groupsBlock, /- name: 智能选择\n    type: url-test\n    hidden: true\n    use: \[All\]/, "Stash 智能选择 应为 hidden: true 的 url-test 组");
     const selectBlocks = groupsBlock.match(/^  - name: .+\n    type: select\n    lazy: true$/gm) || [];
     assert.equal(selectBlocks.length, 16, "Stash 全部 16 个 select 组均应开启 lazy: true 避免后台全量测速");
 
@@ -664,10 +671,16 @@ check("egern: YAML 1.2 锚点、隐藏载体组与 flatten、vif_excluded_routes
     assert.ok(realIpBlock.includes('"*.stun.*"'), "Egern real_ip_domains 应包含 *.stun.*");
 
     const groupsBlock = sliceSection(egern, "\npolicy_groups:\n", "\nrules:\n", "Egern policy_groups:");
+    assert.match(groupsBlock, /name: 代理\n\s+policies: \[智能选择,/, "Egern 代理首项应为 智能选择");
     assert.match(
         groupsBlock,
         /- select:\n\s+name: 订阅节点\n\s+urls: &sub_urls\n[\s\S]*?\n\s+filter: &exclude_filter "[^"]+"\n[\s\S]*?\n\s+hidden: true/,
         "Egern 应配置隐藏载体组 订阅节点（hidden: true、&sub_urls、&exclude_filter）"
+    );
+    assert.match(
+        groupsBlock,
+        /- smart:\n\s+name: 智能选择\n\s+policies: \[订阅节点\]\n\s+flatten: true\n\s+priorities: &smart_priorities[\s\S]*?\n\s+hidden: true/,
+        "Egern 智能选择 应为 hidden: true 且定义 &smart_priorities 锚点"
     );
     assert.match(
         groupsBlock,
@@ -677,8 +690,8 @@ check("egern: YAML 1.2 锚点、隐藏载体组与 flatten、vif_excluded_routes
     for (const region of ["香港", "日本", "新加坡", "台湾", "美国"]) {
         assert.match(
             groupsBlock,
-            new RegExp(`- smart:\\n\\s+name: ${region}\\n\\s+policies: \\[订阅节点\\]\\n\\s+flatten: true\\n\\s+filter: "[^"]+"`),
-            `Egern ${region} smart 组应通过 policies: [订阅节点] + flatten: true 复用载体组`
+            new RegExp(`- smart:\\n\\s+name: ${region}\\n\\s+policies: \\[订阅节点\\]\\n\\s+flatten: true\\n\\s+filter: "[^"]+"\\n\\s+priorities: \\*smart_priorities`),
+            `Egern ${region} smart 组应通过 policies: [订阅节点] + flatten: true 复用载体组并引用 *smart_priorities`
         );
     }
     const businessGroups = groupsBlock.match(
@@ -950,7 +963,7 @@ check("yaml-structure: YAML 无制表符、缩进与列表合法、无未闭合�
 check("static-cross-references: 7 端静态配置策略组完整有序/无重名/无环、规则关键字/选项合规与交叉引用完整", () => {
     const surgeBuiltins = new Set(["DIRECT", "REJECT", "REJECT-DROP", "REJECT-TINYGIF", "REJECT-NO-DROP"]);
     const coreRegions = ["香港", "日本", "新加坡", "台湾", "美国"];
-    function assertCanonicalGroupOrder(orderedNames, client, { expectCarrier = false } = {}) {
+    function assertCanonicalGroupOrder(orderedNames, client, { expectCarrier = false, expectSmart = false } = {}) {
         assert.equal(orderedNames[0], "代理", `${client} 首个策略组应为 代理`);
         assert.equal(orderedNames[1], "静态", `${client} 静态 策略组应紧跟在 代理 之下`);
         if (expectCarrier) {
@@ -960,6 +973,7 @@ check("static-cross-references: 7 端静态配置策略组完整有序/无重名
             "代理",
             "静态",
             ...(expectCarrier ? ["订阅节点"] : []),
+            ...(expectSmart ? ["智能选择"] : []),
             ...BUSINESS_GROUP_ORDER,
             ...coreRegions,
             "兜底"
@@ -967,7 +981,7 @@ check("static-cross-references: 7 端静态配置策略组完整有序/无重名
         assert.deepEqual(
             orderedNames,
             expectedCore,
-            `${client} 策略组集合或顺序偏离规范（应为 代理/静态/${expectCarrier ? "订阅节点/" : ""}13 业务组/5 地区/兜底）`
+            `${client} 策略组集合或顺序偏离规范（应为 代理/静态/${expectCarrier ? "订阅节点/" : ""}${expectSmart ? "智能选择/" : ""}13 业务组/5 地区/兜底）`
         );
     }
 
@@ -1019,7 +1033,10 @@ check("static-cross-references: 7 端静态配置策略组完整有序/无重名
         assertCanonicalGroupOrder(
             groupLines.map(([name]) => name),
             client,
-            { expectCarrier: client === "Surge" || client === "Surfboard" }
+            {
+                expectCarrier: client === "Surge" || client === "Surfboard",
+                expectSmart: client === "Surge" || client === "Surfboard"
+            }
         );
         for (const region of coreRegions) {
             const match = groupLines.find(([name]) => name === region);
@@ -1223,7 +1240,7 @@ check("static-cross-references: 7 端静态配置策略组完整有序/无重名
             definedGroups.add(name);
             orderedGroups.push(name);
         }
-        assertCanonicalGroupOrder(orderedGroups, "Stash");
+        assertCanonicalGroupOrder(orderedGroups, "Stash", { expectSmart: true });
         const groupEdges = new Map([...definedGroups].map(g => [g, []]));
         let curGroup = null;
         for (const rawLine of groupsSec.split("\n")) {
@@ -1293,7 +1310,7 @@ check("static-cross-references: 7 端静态配置策略组完整有序/无重名
             definedGroups.add(name);
             orderedGroups.push(name);
         }
-        assertCanonicalGroupOrder(orderedGroups, "Egern", { expectCarrier: true });
+        assertCanonicalGroupOrder(orderedGroups, "Egern", { expectCarrier: true, expectSmart: true });
         const groupEdges = new Map([...definedGroups].map(g => [g, []]));
         let curGroup = null;
         for (const rawLine of groupsSec.split("\n")) {

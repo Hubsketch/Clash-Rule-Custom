@@ -114,13 +114,21 @@ proxy-groups:
     type: select
     lazy: true
     icon: https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Proxy.png
-    proxies: [香港, 日本, 新加坡, 台湾, 美国, 静态, DIRECT]
+    proxies: [智能选择, 香港, 日本, 新加坡, 台湾, 美国, 静态, DIRECT]
 
   - name: 静态
     type: select
     lazy: true
     icon: https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Static.png
     use: [All]
+
+  - name: 智能选择
+    type: url-test
+    hidden: true
+    use: [All]
+    interval: 300
+    tolerance: 50
+    lazy: true
 
   - name: AI
     type: select
