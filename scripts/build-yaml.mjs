@@ -332,6 +332,7 @@ export function buildStaticConfigObject(target) {
                 name: group.name,
                 type: group.type,
                 icon: group.icon,
+                ...(group.url ? { url: group.url } : {}),
                 proxies: [...group.proxies]
             };
         }

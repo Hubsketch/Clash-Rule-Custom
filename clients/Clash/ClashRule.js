@@ -12,6 +12,7 @@ const CN_DNS_DOH = [
 ];
 const CN_DNS_PLAIN = ["223.5.5.5", "119.29.29.29"];
 const TEST_URL_PROXY = "https://www.gstatic.com/generate_204";
+const TEST_URL_DIRECT = "http://wifi.vivo.com.cn/generate_204";
 const PREFER_H3 = false;          // DoH 并发尝试 HTTP/3：UDP 被限速或不支持时反而更慢
 const BLOCK_QUIC = false;         // 拒绝非国内流量 UDP 443（REJECT-DROP）迫使回退 TCP；仅节点不支持 UDP 时开
 const TCP_CONCURRENT = true;      // 多 IP 并发建连竞速：共享入口专线或弱路由环境可关闭
@@ -2185,6 +2186,7 @@ function main(params, profileName) {
         name: "直连",
         type: "select",
         icon: qureIcon("Direct.png"),
+        url: TEST_URL_DIRECT,
         proxies: directCopies.map(p => p.name)
     });
 
