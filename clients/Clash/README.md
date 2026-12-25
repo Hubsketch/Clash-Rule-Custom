@@ -11,13 +11,13 @@
 **CDN 镜像（国内推荐）**
 
 ```text
-https://cdn.jsdmirror.com/gh/kanwox/Proxy-Rule@main/clients/Clash/ClashRule.js
+https://cdn.jsdmirror.com/gh/Hubsketch/Clash-Rule-Custom@main/clients/Clash/ClashRule.js
 ```
 
 **GitHub 原链**
 
 ```text
-https://raw.githubusercontent.com/kanwox/Proxy-Rule/main/clients/Clash/ClashRule.js
+https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/Clash/ClashRule.js
 ```
 
 **使用步骤**
@@ -33,13 +33,13 @@ https://raw.githubusercontent.com/kanwox/Proxy-Rule/main/clients/Clash/ClashRule
 **CDN 镜像（国内推荐）**
 
 ```text
-https://cdn.jsdmirror.com/gh/kanwox/Proxy-Rule@main/clients/Clash/ClashRule.yaml
+https://cdn.jsdmirror.com/gh/Hubsketch/Clash-Rule-Custom@main/clients/Clash/ClashRule.yaml
 ```
 
 **GitHub 原链**
 
 ```text
-https://raw.githubusercontent.com/kanwox/Proxy-Rule/main/clients/Clash/ClashRule.yaml
+https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/Clash/ClashRule.yaml
 ```
 
 **使用步骤**
