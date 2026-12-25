@@ -346,19 +346,34 @@ check("concord-contract: 节点净化、smart 策略组与 DNS 继承运行时�
     assert.ok(out.rules.includes("RULE-SET,tv-domain,TV"), "Concord rules 应包含聚合 RULE-SET,tv-domain,TV");
     assert.ok(out.rules.includes("RULE-SET,ads-domain,AdBlock"), "Concord rules 应将广告路由至 AdBlock 组");
 
-    // 默认输出 smart 地区组且不隐藏、不输出空的 policy-priority；直连组保持可见（5 档 IP 模式）
+    // 默认输出 smart 地区组且不隐藏、带默认 policy-priority；全局智能选择隐藏；直连组保持可见（5 档 IP 模式）
     const jpGroup = out["proxy-groups"].find(g => g.name === "日本");
     assert.equal(jpGroup.type, "smart", "Concord 地区组默认应为 smart");
     assert.equal(jpGroup.hidden, undefined, "Concord 地区组不应隐藏");
-    assert.equal(jpGroup["policy-priority"], undefined, "SMART_POLICY_PRIORITY 为空时不应输出 policy-priority");
+    assert.ok(typeof jpGroup["policy-priority"] === "string" && jpGroup["policy-priority"].length > 0, "默认 SMART_POLICY_PRIORITY 应生效");
+    assert.equal(out["proxy-groups"].find(g => g.name === "智能选择").hidden, true, "Concord 智能选择组应隐藏");
     const directGroup = out["proxy-groups"].find(g => g.name === "直连");
     assert.equal(directGroup.hidden, undefined, "Concord 直连组应保持可见以支持切换 IP 模式");
     assert.equal(directGroup.proxies.length, 5, "Concord 直连组应包含 5 档 IP 协议选项");
     assert.deepEqual(out["proxy-groups"].find(g => g.name === "AdBlock").proxies, ["REJECT", "REJECT-DROP", "PASS"]);
 
-    // SMART_POLICY_PRIORITY 非空时在 smart 组生效，url-test 模式不输出
+    // SMART_POLICY_PRIORITY 置空时不输出 policy-priority
+    const patchedEmpty = concordJs.replace(
+        /const SMART_POLICY_PRIORITY = "[^"]*";/,
+        'const SMART_POLICY_PRIORITY = "";'
+    );
+    assert.notEqual(patchedEmpty, concordJs);
+    const outEmpty = loadConcord(patchedEmpty).main({
+        proxies: [
+            { name: "Tokyo 01", type: "ss", server: "1.1.1.5", port: 443, cipher: "aes-128-gcm", password: "p" },
+            { name: "Osaka 02", type: "ss", server: "1.1.1.6", port: 443, cipher: "aes-128-gcm", password: "p" }
+        ]
+    });
+    assert.equal(outEmpty["proxy-groups"].find(g => g.name === "日本")["policy-priority"], undefined, "SMART_POLICY_PRIORITY 为空时不应输出 policy-priority");
+
+    // SMART_POLICY_PRIORITY 自定义时在 smart 组生效，url-test 模式不输出
     const patchedPriority = concordJs.replace(
-        /const SMART_POLICY_PRIORITY = "";/,
+        /const SMART_POLICY_PRIORITY = "[^"]*";/,
         'const SMART_POLICY_PRIORITY = "IPLC|IEPL:1.5;x3|3x:0.5";'
     );
     assert.notEqual(patchedPriority, concordJs);

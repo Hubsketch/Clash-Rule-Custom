@@ -73,7 +73,7 @@ https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/Conco
 | `CDN_PREFIX` | `"https://cdn.jsdmirror.com/gh"` | 规则集与图标镜像前缀，遇到 `403` 限流可整体替换 |
 | `DEFAULT_IP_VERSION` | `"dual"` | 双栈策略：`dual` / `ipv6-prefer` / `ipv4-prefer` |
 | `REGION_GROUP_TYPE` | `"smart"` | 地区组与全局智能组类型：`smart` 或 `url-test` |
-| `SMART_POLICY_PRIORITY` | `""` | `smart` 组节点权重，如 `"IPLC\|IEPL:1.5;x3\|3x:0.5"`（大于 1 优先） |
+| `SMART_POLICY_PRIORITY` | 低倍率 `1.2` / 高倍率 `0.5` | `smart` 组节点权重（格式 `pattern:factor`，分号分隔；因子 >1 优先，留空不输出） |
 | `REGION_MIN_NODES` | `2` | 自动创建地区组的最低节点数 |
 | `RS_INTERVAL` | `604800` | 常规规则集更新周期（秒，默认 7 天） |
 | `ADS_INTERVAL` | `86400` | 广告规则集 `ads-domain` 更新周期（秒，默认 1 天） |
@@ -86,7 +86,7 @@ https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/Conco
 | `INHERIT_SUB_DNS` | `false` | 是否继承无 `fallback` 订阅的全局 DNS（默认关闭防泄漏） |
 | `ENABLE_DNS_AD_BLOCK` | `false` | 是否在 DNS 层用 `rcode://name_error` 拒答广告（开启后 `AdBlock` 组 `PASS` 不再放行） |
 | `ENABLE_GROUP_DNS_POLICY` | `true` | 是否将非直连默认业务组（不含默认直连的 `Apple` / `Microsoft`）域名 DNS 绑定至同名分组 DoH 出口 |
-| `ENABLE_GLOBAL_SMART` | `true` | 是否生成包含全部有效节点的全局智能组 `智能选择` |
+| `ENABLE_GLOBAL_SMART` | `true` | 是否生成隐藏的全局智能组 `智能选择`（可在 `GLOBAL` / `代理` / 业务组中选中） |
 | `ENABLE_CHAIN_PROXY` | `false` | 是否将 `CUSTOM_PROXIES` 作为 `链式落地` 经 `链式中转` 出站 |
 | `DIALER_PROXY_NAME` | `"链式中转"` | 链式代理开启时 `CUSTOM_PROXIES` 的 `dialer-proxy` 目标 |
 | `CUSTOM_PROXIES` | `[]` | 自定义节点列表（留空不建自定义节点组；启用链式代理时必填） |

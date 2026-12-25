@@ -306,6 +306,7 @@ export function buildStaticConfigObject(target) {
         const next = {
             name: group.name,
             type: group.type,
+            ...(group.hidden === true ? { hidden: true } : {}),
             icon: group.icon,
             "include-all": true,
             "exclude-type": excludeDirectType,

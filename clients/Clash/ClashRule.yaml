@@ -246,6 +246,7 @@ proxy-groups:
     empty-fallback: REJECT
   - name: 智能选择
     type: url-test
+    hidden: true
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Auto.png'
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'

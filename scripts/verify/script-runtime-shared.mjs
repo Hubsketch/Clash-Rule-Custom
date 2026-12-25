@@ -578,6 +578,7 @@ export function runSharedScriptRuntimeChecks({
         }
         assert.equal(nsp["rule-set:apple-domain"], undefined, `${crossRefLabel} Apple 默认直连，不应绑定海外分组 DoH`);
         assert.equal(nsp["rule-set:microsoft-domain"], undefined, `${crossRefLabel} Microsoft 默认直连，不应绑定海外分组 DoH`);
+        assert.equal(outGroupDns["proxy-groups"].find(g => g.name === "智能选择").hidden, true, `${crossRefLabel} 智能选择组应隐藏`);
         assert.equal(outGroupDns["proxy-groups"].some(g => ["低倍率", "高倍率", "家宽"].includes(g.name)), false, `${crossRefLabel} 不应生成倍率/家宽组`);
 
         const outGroupDnsOff = loadMain(patchConst("ENABLE_GROUP_DNS_POLICY", "true", "false")).main({

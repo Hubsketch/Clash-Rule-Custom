@@ -2128,6 +2128,7 @@ function main(params, profileName) {
         groups.push({
             name: "智能选择",
             type: "url-test",
+            hidden: true,
             icon: qureIcon("Auto.png"),
             proxies: [...usableNames],
             "empty-fallback": "REJECT",

@@ -82,7 +82,7 @@ https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/Clash
 | `INHERIT_SUB_DNS` | `false` | 是否继承无 `fallback` 订阅的全局 DNS（默认关闭防泄漏） |
 | `ENABLE_DNS_AD_BLOCK` | `false` | 是否在 DNS 层用 `rcode://name_error` 拒答广告（开启后 `AdBlock` 组 `PASS` 不再放行） |
 | `ENABLE_GROUP_DNS_POLICY` | `true` | 是否将非直连默认业务组（不含默认直连的 `Apple` / `Microsoft`）域名 DNS 绑定至同名分组 DoH 出口 |
-| `ENABLE_GLOBAL_SMART` | `true` | 是否生成包含全部有效节点的全局自动优选组 `智能选择` |
+| `ENABLE_GLOBAL_SMART` | `true` | 是否生成隐藏的全局自动优选组 `智能选择`（可在 `GLOBAL` / `代理` / 业务组中选中） |
 | `ENABLE_CHAIN_PROXY` | `false` | 是否将 `CUSTOM_PROXIES` 作为 `链式落地` 经 `链式中转` 出站 |
 | `DIALER_PROXY_NAME` | `"链式中转"` | 链式代理开启时 `CUSTOM_PROXIES` 的 `dialer-proxy` 目标 |
 | `CUSTOM_PROXIES` | `[]` | 自定义节点列表（留空不建自定义节点组；启用链式代理时必填） |

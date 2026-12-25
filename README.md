@@ -44,12 +44,13 @@ Surfboard           https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custo
 
 ---
 
-## Clash / Concord 核心功能
+## Clash / Concord 增强功能
 
-Clash 与 Concord 双格式（`.js` 覆写脚本与 `.yaml` 完整配置）均支持以下能力：
+以下交互与 DNS 能力面向 Clash 与 Concord 双格式（`.js` 覆写脚本与 `.yaml` 完整配置）；其余 7 款客户端为原生静态配置格式（受各端内核能力限制，不提供 JS 覆写脚本，维持各自原生配置与默认 DNS 层去广告策略）：
 
 - **自定义 `GLOBAL` 策略组**：显式排序全局入口，按 `代理` → `智能选择` → `静态` → 业务组 → 地区组 → `兜底` → `直连` 排列；`dialer-proxy`、`listeners` 与 DNS `#target` 校验中排除 `GLOBAL` 以防异常引用。
-- **全局 `智能选择` 组**：在地区优选组之外提供包含全部有效订阅节点的全局自动优选组（Concord 为原生 `smart`，Clash 为 `url-test`），脚本可通过 `ENABLE_GLOBAL_SMART` 开关。
+- **隐藏式全局 `智能选择` 组**：在地区优选组之外提供包含全部有效订阅节点的全局自动优选组（Concord 为原生 `smart`，Clash 为 `url-test`），默认隐藏（`hidden: true`）不占用顶部标签页，可在 `GLOBAL`、`代理` 及各业务组中直接选中；地区组保持可见便于手动切线。脚本可通过 `ENABLE_GLOBAL_SMART` 开关。
+- **Concord `smart` 权重调优**：默认设置 `SMART_POLICY_PRIORITY` 轻微偏好低倍率节点（`0.1` / `0.2` / `0.5` 倍因子 `1.2`）并降低高倍率节点优先级（`3`–`9` 倍因子 `0.5`），留空可关闭。
 - **`直连` 多 IP 协议切换**：面板内置 `双栈`、`IPv4优先`、`IPv6优先`、`仅IPv4`、`仅IPv6` 五档直连出站，国内直连规则（`cn-domain`、`cn-ip`、`synology`、国内分发集）统一路由至 `直连` 组；防回环、局域网、Captive Portal 与 NTP 固定为 `DIRECT`。
 - **规则层 `AdBlock` 一键 `PASS`**：提供 `REJECT` / `REJECT-DROP` / `PASS` 策略组，误拦时可在面板一键切 `PASS` 放行；覆写脚本默认关闭 DNS 层拒答（`ENABLE_DNS_AD_BLOCK = false`），按需开启 `true` 可切回 DNS 层 `rcode://name_error` 拦截。
 - **分组 DNS 出口与业务一致**：非直连默认业务组（`YouTube`、`X`、`TikTok`、`Telegram`、`Spotify`、`AI`、`GitHub`、`Steam`、`PayPal`、`TV`、`Google`）的域名 DoH 解析默认绑定至同名分组出口（`#组名`），排在国内分发直连集之后、`cn-domain` 之前；默认直连的 `Apple` 与 `Microsoft` 不绑定海外分组 DoH。脚本可通过 `ENABLE_GROUP_DNS_POLICY` 开关。
