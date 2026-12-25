@@ -79,14 +79,15 @@ https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/Conco
 | `ADS_INTERVAL` | `86400` | 广告规则集 `ads-domain` 更新周期（秒，默认 1 天） |
 | `CN_DNS_DOH` | `223.5.5.5` / `1.12.12.12` DoH | 国内域名与默认节点解析使用的加密 DNS |
 | `CN_DNS_PLAIN` | `223.5.5.5` / `119.29.29.29` | 引导 DNS 与直连兜底明文 DNS |
-| `TEST_URL_PROXY` | `gstatic.com/generate_204` | 地区组延迟探测地址 |
+| `TEST_URL_PROXY` | `gstatic.com/generate_204` | 地区组与全局智能组延迟探测地址 |
+| `TEST_URL_DIRECT` | `https://captive.apple.com` | `直连` 策略组延迟探测地址（支持 IPv4/IPv6 双栈） |
 | `PREFER_H3` | `false` | DoH 尝试 HTTP/3，UDP 受限网络建议关闭 |
 | `BLOCK_QUIC` | `false` | 阻断境外 UDP 443 回退 TCP（不影响国内直连） |
 | `TCP_CONCURRENT` | `true` | 多 IP 并发建连竞速，共享入口专线或弱路由环境可关闭 |
 | `INHERIT_SUB_DNS` | `false` | 是否继承无 `fallback` 订阅的全局 DNS（默认关闭防泄漏） |
 | `ENABLE_DNS_AD_BLOCK` | `false` | 是否在 DNS 层用 `rcode://name_error` 拒答广告（开启后 `AdBlock` 组 `PASS` 不再放行） |
 | `ENABLE_GROUP_DNS_POLICY` | `true` | 是否将非直连默认业务组（不含默认直连的 `Apple` / `Microsoft`）域名 DNS 绑定至同名分组 DoH 出口 |
-| `ENABLE_GLOBAL_SMART` | `true` | 是否生成隐藏的全局智能组 `智能选择`（可在 `GLOBAL` / `代理` / 业务组中选中） |
+| `ENABLE_GLOBAL_SMART` | `true` | 是否生成隐藏顶部标签栏的全局智能组 `智能选择`（可在 `GLOBAL` / `代理` / 业务组中选中） |
 | `ENABLE_CHAIN_PROXY` | `false` | 是否将 `CUSTOM_PROXIES` 作为 `链式落地` 经 `链式中转` 出站 |
 | `DIALER_PROXY_NAME` | `"链式中转"` | 链式代理开启时 `CUSTOM_PROXIES` 的 `dialer-proxy` 目标 |
 | `CUSTOM_PROXIES` | `[]` | 自定义节点列表（留空不建自定义节点组；启用链式代理时必填） |

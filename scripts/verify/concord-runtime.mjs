@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { loadClashMain } from "./clash-runtime.mjs";
 import {
     ADS_MRS_URL,
     MRS_DOMAIN_BASE,
@@ -715,9 +714,8 @@ check("concord-contract: 23 地区、circle/128 与 Qure 图标及边界匹配",
     assertRegionFixtures(main, "Concord", "smart");
 });
 
-check("concord-contract: 分流结构与 Clash 版一致（组/规则/地区）", () => {
+check("concord-contract: 分流结构（组/规则/地区）与默认倍率权重正则", () => {
     const { main } = loadConcord();
-    const { main: clashMain } = loadClashMain();
     const input = {
         proxies: [
             { name: "HK 01", type: "ss", server: "1.1.1.1", port: 443, cipher: "aes-128-gcm", password: "p" },
@@ -728,24 +726,40 @@ check("concord-contract: 分流结构与 Clash 版一致（组/规则/地区）"
         ]
     };
     const concordOut = main(JSON.parse(JSON.stringify(input)));
-    const clashOut = clashMain(JSON.parse(JSON.stringify(input)));
-    assert.deepEqual(
-        concordOut["proxy-groups"].map(g => g.name),
-        clashOut["proxy-groups"].map(g => g.name),
-        "策略组结构应与 Clash 版一致"
-    );
-    assert.deepEqual(concordOut.rules, clashOut.rules, "规则序列应与 Clash 版一致");
     assert.equal(concordOut.rules[concordOut.rules.length - 2], "MATCH,兜底", "Concord 倒数第二条规则应为 MATCH,兜底");
     assert.equal(concordOut.rules[concordOut.rules.length - 1], "NETWORK,UDP,REJECT", "Concord 末条规则应为 NETWORK,UDP,REJECT 以封堵非 UDP 节点回退直连");
     assert.equal(concordOut["proxy-groups"][0].name, "GLOBAL", "首个策略组应为 GLOBAL");
     assert.equal(concordOut["proxy-groups"][1].name, "代理", "代理 应紧跟在 GLOBAL 之下");
     assert.equal(concordOut["proxy-groups"][2].name, "智能选择", "智能选择 应紧跟在 代理 之下");
+    assert.equal(concordOut["proxy-groups"][2].hidden, true, "智能选择 应隐藏");
     assert.equal(concordOut["proxy-groups"][3].name, "静态", "静态 应紧跟在 智能选择 之下");
     assert.deepEqual(concordOut["proxy-groups"][1].proxies, ["香港", "日本", "智能选择", "静态", "直连"]);
     const staticGroup = concordOut["proxy-groups"][3];
     assert.ok(!staticGroup.proxies.includes("剩余流量：10GB"), "信息节点不进静态组");
+    const directGroup = concordOut["proxy-groups"].find(g => g.name === "直连");
+    assert.equal(directGroup.url, "https://captive.apple.com", "直连组应使用 Apple 测速地址");
+    assert.equal(directGroup.proxies.length, 5, "直连组应包含 5 档 IP 协议选项");
     const hk = concordOut["proxy-groups"].find(g => g.name === "香港");
     assert.deepEqual(hk.proxies, ["HK 01", "HK 02"]);
+
+    const prio = concordOut["proxy-groups"][2]["policy-priority"];
+    const pairs = prio.split(";").map(entry => {
+        const idx = entry.lastIndexOf(":");
+        const pat = entry.slice(0, idx);
+        const factor = entry.slice(idx + 1);
+        const ci = pat.startsWith("(?i)");
+        return { re: new RegExp(ci ? pat.slice(4) : pat, ci ? "i" : ""), factor };
+    });
+    const score = name => pairs.find(p => p.re.test(name))?.factor ?? "1.0";
+    for (const low of ["日本东京01-0.1倍|电信联通推荐", "HK 0.25x", "SG 0.3×", "US 0.8x", "JP 0.01倍", "TW x0.5", "香港低倍01"]) {
+        assert.equal(score(low), "1.2", `低倍率节点应加权 1.2: ${low}`);
+    }
+    for (const high of ["HK 3x", "JP 5倍", "US 10x", "SG 10倍", "HK x10", "日本高倍02"]) {
+        assert.equal(score(high), "0.5", `高倍率节点应降权 0.5: ${high}`);
+    }
+    for (const neutral of ["HK 2x", "HK 1.5x", "HK 10.1x", "节点 v0.1", "香港05", "3xBGP", "HK03x"]) {
+        assert.equal(score(neutral), "1.0", `非目标节点应保持 1.0: ${neutral}`);
+    }
 });
 
 check("concord-contract: listeners 与 tunnels 引用清洗（改名映射、悬空 proxy 与 sub-rules）", () => {

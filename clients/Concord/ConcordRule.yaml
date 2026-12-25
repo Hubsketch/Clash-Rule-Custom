@@ -253,7 +253,7 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 5
     expected-status: 204
-    policy-priority: '(?i)0\.[125]\s*[x×倍]:1.2;(?i)(^|[^0-9.])(x[3-9]|[3-9]x|[3-9]\s*倍)([^a-z0-9]|$):0.5'
+    policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
   - name: 静态
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Static.png'
@@ -377,7 +377,7 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 5
     expected-status: 204
-    policy-priority: '(?i)0\.[125]\s*[x×倍]:1.2;(?i)(^|[^0-9.])(x[3-9]|[3-9]x|[3-9]\s*倍)([^a-z0-9]|$):0.5'
+    policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
   - name: 日本
     type: smart
     icon: 'https://cdn.jsdmirror.com/gh/open-assets-hub/country-flag-collection@645795fc97c0e90b57fd2796653b79428e2a5cec/circle/128/jp.png'
@@ -392,7 +392,7 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 5
     expected-status: 204
-    policy-priority: '(?i)0\.[125]\s*[x×倍]:1.2;(?i)(^|[^0-9.])(x[3-9]|[3-9]x|[3-9]\s*倍)([^a-z0-9]|$):0.5'
+    policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
   - name: 新加坡
     type: smart
     icon: 'https://cdn.jsdmirror.com/gh/open-assets-hub/country-flag-collection@645795fc97c0e90b57fd2796653b79428e2a5cec/circle/128/sg.png'
@@ -407,7 +407,7 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 5
     expected-status: 204
-    policy-priority: '(?i)0\.[125]\s*[x×倍]:1.2;(?i)(^|[^0-9.])(x[3-9]|[3-9]x|[3-9]\s*倍)([^a-z0-9]|$):0.5'
+    policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
   - name: 台湾
     type: smart
     icon: 'https://cdn.jsdmirror.com/gh/open-assets-hub/country-flag-collection@645795fc97c0e90b57fd2796653b79428e2a5cec/circle/128/tw.png'
@@ -422,7 +422,7 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 5
     expected-status: 204
-    policy-priority: '(?i)0\.[125]\s*[x×倍]:1.2;(?i)(^|[^0-9.])(x[3-9]|[3-9]x|[3-9]\s*倍)([^a-z0-9]|$):0.5'
+    policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
   - name: 美国
     type: smart
     icon: 'https://cdn.jsdmirror.com/gh/open-assets-hub/country-flag-collection@645795fc97c0e90b57fd2796653b79428e2a5cec/circle/128/us.png'
@@ -437,7 +437,7 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 5
     expected-status: 204
-    policy-priority: '(?i)0\.[125]\s*[x×倍]:1.2;(?i)(^|[^0-9.])(x[3-9]|[3-9]x|[3-9]\s*倍)([^a-z0-9]|$):0.5'
+    policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
   - name: 兜底
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Final.png'

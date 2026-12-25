@@ -1,14 +1,14 @@
 # AGENTS.md
 
-本文件定义 Proxy-Rule 仓库的维护、编写与校验规范。所有面向代码、配置、脚本与文档的改动均须遵守。
+本文件定义本仓库的维护、编写与校验规范。所有面向代码、配置、脚本与文档的改动均须遵守。
 
 ## 仓库结构
 
-- `clients/`：9 款客户端配置与使用说明（Clash、Concord、Shadowrocket、Surge、Stash、Loon、Quantumult X、Egern、Surfboard）
+- `clients/Concord/`：FlClash（Concord 内核）覆写脚本（`ConcordRule.js`）、完整配置（`ConcordRule.yaml`）与使用说明（`README.md`）
 - `rules/`：规则清单（`manifest.json`）、本地增补（`custom/extra/`）与白名单排除（`custom/exclude/`）
 - `scripts/`：离线校验（`verify.mjs`、`verify/`）、静态 YAML 同步（`build-yaml.mjs`）、规则编译管线（`rules/`）与外链巡检（`check-urls.mjs`）
-- `docs/`：架构说明（`architecture.md`）与客户端能力矩阵（`client-capability-matrix.md`）
-- `.github/workflows/`：离线回归校验、每日规则发布与每周外链巡检工作流
+- `docs/`：架构说明（`architecture.md`）与内核能力说明（`client-capability-matrix.md`）
+- `.github/workflows/`：离线回归校验、Concord 真内核校验、每日规则发布与每周外链巡检工作流
 
 ## 文字与注释规范
 
@@ -21,9 +21,9 @@
 
 ## 多格式平等定位
 
-- Clash 与 Concord 各提供两种并行格式：覆写脚本（`ClashRule.js` / `ConcordRule.js`）与完整配置（`ClashRule.yaml` / `ConcordRule.yaml`），分别适配支持脚本覆写与使用静态配置的客户端或运行环境。
+- Concord 提供两种并行格式：覆写脚本（`ConcordRule.js`）与完整配置（`ConcordRule.yaml`），分别适配支持脚本覆写与使用静态配置的客户端或运行环境。
 - 在 `README.md`、客户端说明及配置头部注释中对 `.js` 与 `.yaml` 平等呈现，不将 `.yaml` 描述为 `.js` 的派生附属版本，不在 `.yaml` 头部或面向用户的文档中出现“由脚本自动生成”等构建过程痕迹。
-- 仓库内部维护以 `.js` 为规则与策略同步源：修改 `ClashRule.js`、`ConcordRule.js` 或 `scripts/build-yaml.mjs` 后，同步执行生成脚本保持对应 `.yaml` 一致。
+- 仓库内部维护以 `.js` 为规则与策略同步源：修改 `ConcordRule.js` 或 `scripts/build-yaml.mjs` 后，同步执行生成脚本保持 `ConcordRule.yaml` 一致。
 
 ## 工程与格式约定
 
@@ -34,7 +34,7 @@
 
 ## 校验命令
 
-修改 Clash / Concord 覆写脚本或 YAML 同步脚本后，运行：
+修改 Concord 覆写脚本或 YAML 同步脚本后，运行：
 
 ```bash
 node scripts/build-yaml.mjs

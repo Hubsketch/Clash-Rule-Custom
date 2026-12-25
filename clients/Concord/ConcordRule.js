@@ -4,7 +4,7 @@
 const CDN_PREFIX = "https://cdn.jsdmirror.com/gh"; // 规则集与图标镜像前缀（遇突发限流 403 可改用其他 GitHub 镜像）
 const DEFAULT_IP_VERSION = "dual"; // 双栈偏好：dual(并发择优) / ipv6-prefer / ipv4-prefer
 const REGION_GROUP_TYPE = "smart"; // 地区组类型：smart(Concord 原生智能组：支持失败自动换节点重拨与 1h 域名粘性) / url-test
-const SMART_POLICY_PRIORITY = "(?i)0\\.[125]\\s*[x×倍]:1.2;(?i)(^|[^0-9.])(x[3-9]|[3-9]x|[3-9]\\s*倍)([^a-z0-9]|$):0.5"; // smart 组权重（分号分隔，因子 >1 表示优先；留空不输出）
+const SMART_POLICY_PRIORITY = "(?i)(^|[^0-9.])(0\\.[0-9]+\\s*[x×倍]|[x×]0\\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5"; // smart 组权重（分号分隔，因子 >1 表示优先；留空不输出）
 const REGION_MIN_NODES = 2;        // 达到该值才建组
 const RS_INTERVAL = 604800;        // 常规规则集更新周期：一周
 const ADS_INTERVAL = 86400;        // 广告规则集更新周期：一天

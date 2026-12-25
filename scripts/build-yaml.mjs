@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * 根据 ClashRule.js / ConcordRule.js 同步并校验 ClashRule.yaml 与 ConcordRule.yaml。
+ * 根据 ConcordRule.js 同步并校验 ConcordRule.yaml。
  *
  * 用法：
- *   node scripts/build-yaml.mjs          # 同步写入 ClashRule.yaml 与 ConcordRule.yaml
+ *   node scripts/build-yaml.mjs          # 同步写入 ConcordRule.yaml
  *   node scripts/build-yaml.mjs --check  # 校验 YAML 配置与脚本一致
  */
 
@@ -19,13 +19,6 @@ const CORE_REGION_SET = new Set(CORE_REGIONS);
 export const PLACEHOLDER_SUB_URL = "订阅链接填写处";
 
 export const YAML_TARGETS = [
-    {
-        id: "clash",
-        label: "Clash",
-        sourceRel: "clients/Clash/ClashRule.js",
-        outputRel: "clients/Clash/ClashRule.yaml",
-        expectedRegionType: "url-test"
-    },
     {
         id: "concord",
         label: "Concord",

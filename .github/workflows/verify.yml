@@ -1,4 +1,4 @@
-# push / PR 时运行离线回归校验（scripts/verify.mjs）与 mihomo / Concord 真实内核配置校验
+# push / PR 时运行离线回归校验（scripts/verify.mjs）与 Concord 真实内核配置校验
 name: Verify
 
 on:
@@ -46,19 +46,11 @@ jobs:
         with:
           node-version: 26
 
-      - name: Download mihomo and concord binaries
+      - name: Download latest concord binary
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          node scripts/ci/fetch-release-bin.mjs \
-            --repo MetaCubeX/mihomo \
-            --asset '^mihomo-linux-amd64-compatible-v[\d.]+\.gz$' \
-            --asset '^mihomo-linux-amd64-v[\d.]+\.gz$' \
-            --mode gz \
-            --out .tmp/bin/mihomo
-          .tmp/bin/mihomo -v
-
           node scripts/ci/fetch-release-bin.mjs \
             --repo concord-net/concord \
             --asset '^concord-v[\d.]+-x86_64-unknown-linux-gnu$' \
@@ -66,7 +58,7 @@ jobs:
             --out .tmp/bin/concord
           .tmp/bin/concord --version
 
-      - name: Validate Clash and Concord configs with real kernels
+      - name: Validate Concord configs with real kernel
         run: |
           node -e '
             const fs = require("node:fs");
@@ -75,8 +67,7 @@ jobs:
             const cp = require("node:child_process");
 
             const workDir = path.resolve(".tmp/kernel-validate");
-            const mihomoHome = path.join(workDir, "mihomo-home");
-            fs.mkdirSync(mihomoHome, { recursive: true });
+            fs.mkdirSync(workDir, { recursive: true });
 
             const PLACEHOLDER = "订阅链接填写处";
             const FIXTURE_URL = "https://example.invalid/subscription";
@@ -127,18 +118,6 @@ jobs:
               return outPath;
             }
 
-            function runMihomoCheck(label, configPath) {
-              const r = cp.spawnSync(".tmp/bin/mihomo", ["-d", mihomoHome, "-t", "-f", configPath], { encoding: "utf8" });
-              const output = `${r.stdout || ""}${r.stderr || ""}`;
-              process.stdout.write(`=== mihomo -t [${label}] (exit=${r.status}) ===\n${output}\n`);
-              if (r.status !== 0) {
-                throw new Error(`mihomo -t 校验失败 (${label}), exit=${r.status}`);
-              }
-              if (/\blevel=(?:error|fatal|warning)\b/i.test(output)) {
-                throw new Error(`mihomo -t 输出包含错误或告警 (${label})`);
-              }
-            }
-
             function runConcordCheck(label, configPath, extraArgs = []) {
               const args = ["-t", "-c", configPath, ...extraArgs];
               const r = cp.spawnSync(".tmp/bin/concord", args, { encoding: "utf8" });
@@ -160,13 +139,9 @@ jobs:
               }
             }
 
-            const clashYaml = prepareStaticYaml("clients/Clash/ClashRule.yaml", "ClashRule.test.yaml");
             const concordYaml = prepareStaticYaml("clients/Concord/ConcordRule.yaml", "ConcordRule.test.yaml");
-            const clashScriptYaml = renderScriptConfig("clients/Clash/ClashRule.js", "ClashRule.script.yaml");
             const concordScriptYaml = renderScriptConfig("clients/Concord/ConcordRule.js", "ConcordRule.script.yaml");
 
-            runMihomoCheck("ClashRule.yaml", clashYaml);
-            runMihomoCheck("ClashRule.js output", clashScriptYaml);
             runConcordCheck("ConcordRule.yaml", concordYaml);
             runConcordCheck("ConcordRule.yaml --android", concordYaml, ["--android"]);
             runConcordCheck("ConcordRule.js output", concordScriptYaml);

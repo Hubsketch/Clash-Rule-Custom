@@ -218,77 +218,7 @@ if (fs.existsSync(manifestPath)) {
     }
 }
 
-// Surge / Surfboard / Shadowrocket DOMAIN-SET 与 RULE-SET
-for (const confFile of [
-    "clients/Surge/Surge.conf",
-    "clients/Surfboard/Surfboard.conf",
-    "clients/Shadowrocket/Shadowrocket.conf"
-]) {
-    for (const rawLine of readUtf8(confFile).split("\n")) {
-        const line = rawLine.trim();
-        if (!line || line.startsWith("#")) continue;
-        const ds = /^DOMAIN-SET,(https?:\/\/[^,\s]+),/i.exec(line);
-        if (ds) {
-            const href = normalizeUrl(ds[1])?.href;
-            if (href) {
-                domainSetUrls.add(href);
-                textRulesetUrls.add(href);
-            }
-            continue;
-        }
-        const rs = /^RULE-SET,(https?:\/\/[^,\s]+),/i.exec(line);
-        if (rs) {
-            const href = normalizeUrl(rs[1])?.href;
-            if (href) textRulesetUrls.add(href);
-        }
-    }
-}
-
-// Loon [Remote Rule]
-for (const rawLine of readUtf8("clients/Loon/Loon.conf").split("\n")) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-    const m = /^(https?:\/\/[^,\s]+\.(?:list|txt))\b/i.exec(line);
-    if (m) {
-        const href = normalizeUrl(m[1])?.href;
-        if (href) textRulesetUrls.add(href);
-    }
-}
-
-// Quantumult X [filter_remote]
-{
-    const qx = readUtf8("clients/QuantumultX/QuantumultX.conf");
-    const start = qx.indexOf("\n[filter_remote]\n");
-    const end = qx.indexOf("\n[filter_local]\n", start);
-    if (start !== -1 && end !== -1) {
-        for (const rawLine of qx.slice(start, end).split("\n")) {
-            const line = rawLine.trim();
-            if (!line || line.startsWith("#") || line.startsWith(";") || line.startsWith("[")) continue;
-            const m = /^(https?:\/\/[^,\s]+),/.exec(line);
-            if (!m) continue;
-            const href = normalizeUrl(m[1])?.href;
-            if (!href) continue;
-            qxAllRuleUrls.add(href);
-            textRulesetUrls.add(href);
-            if (/\bopt-parser\s*=\s*false\b/i.test(line)) {
-                qxNoParserRuleUrls.add(href);
-            }
-        }
-    }
-}
-
-// Egern YAML 规则集与 .list 规则集（兼容单引号与双引号）
-for (const m of readUtf8("clients/Egern/Egern.yaml").matchAll(/match:\s*(['"])(https?:\/\/[^'"]+)\1/g)) {
-    const href = normalizeUrl(m[2])?.href;
-    if (!href) continue;
-    if (/\.ya?ml$/i.test(new URL(href).pathname)) {
-        egernYamlRuleUrls.add(href);
-    } else if (/\.(?:list|txt)$/i.test(new URL(href).pathname)) {
-        textRulesetUrls.add(href);
-    }
-}
-
-// 2. 执行 ClashRule.js 与 ConcordRule.js 以覆盖模板动态拼接的规则集与 23 地区图标 URL
+// 2. 执行 ConcordRule.js 以覆盖模板动态拼接的规则集与 23 地区图标 URL
 const regionSeed = [
     "UAE", "AR", "AU", "BD", "BR", "CA", "DE", "FR", "GB", "HK", "ID", "IN",
     "JP", "KR", "MY", "NL", "PH", "SG", "TH", "TR", "TW", "US", "VN"
@@ -312,7 +242,7 @@ function collectStrings(value) {
     }
 }
 
-for (const scriptPath of ["clients/Clash/ClashRule.js", "clients/Concord/ConcordRule.js"]) {
+for (const scriptPath of ["clients/Concord/ConcordRule.js"]) {
     const sandbox = { console: { warn: () => {}, log: () => {} } };
     vm.createContext(sandbox);
     vm.runInContext(readUtf8(scriptPath), sandbox);
@@ -710,54 +640,7 @@ async function checkOneQuic(quicUrl) {
 }
 
 async function checkSurgeOfficialApi() {
-    if (SKIP_SURGE_API) {
-        console.log("SKIP [surge-api] Surge official validator skipped via --skip-surge-api");
-        return;
-    }
-    const apiUrl = "https://services.nssurge.com/v1/config/validate";
-    const conf = readUtf8("clients/Surge/Surge.conf");
-    let lastError = null;
-    for (let attempt = 1; attempt <= 3; attempt++) {
-        try {
-            const res = await fetch(apiUrl, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "text/plain; charset=utf-8",
-                    "User-Agent": USER_AGENT
-                },
-                body: conf,
-                signal: AbortSignal.timeout(20000)
-            });
-            const bodyText = await res.text();
-            if (!res.ok) {
-                lastError = `HTTP ${res.status}: ${bodyText.slice(0, 200)}`;
-            } else {
-                let parsed;
-                try {
-                    parsed = JSON.parse(bodyText);
-                } catch {
-                    lastError = `Non-JSON response: ${bodyText.slice(0, 200)}`;
-                    parsed = null;
-                }
-                if (parsed && parsed.valid === true) {
-                    surgeApiResult = { skipped: false, ok: true, detail: "valid: true" };
-                    console.log(`PASS [surge-api] ${apiUrl} (clients/Surge/Surge.conf valid: true)`);
-                    return;
-                }
-                if (parsed) {
-                    lastError = `Validation failed: ${bodyText.slice(0, 300)}`;
-                    break;
-                }
-            }
-        } catch (err) {
-            lastError = err instanceof Error ? err.message : String(err);
-        }
-        if (attempt < 3) {
-            await new Promise(resolve => setTimeout(resolve, attempt * 2000));
-        }
-    }
-    surgeApiResult = { skipped: false, ok: false, detail: lastError || "Unknown error" };
-    console.error(`::error::Surge official config validation failed: ${surgeApiResult.detail}`);
+    surgeApiResult = { skipped: true, ok: true, detail: "skipped (no Surge config in repo)" };
 }
 
 await runWithConcurrency(sortedCdnUrls, CONCURRENCY_CDN, checkOneCdn, CDN_DISPATCH_INTERVAL_MS);
@@ -800,7 +683,6 @@ if (process.env.GITHUB_STEP_SUMMARY) {
         `| CDN Mirror (\`cdn.jsdmirror.com\`) | ${sortedCdnUrls.length} | ${sortedCdnUrls.length - mirrorFailures.length} | ${mirrorFailures.length} |`,
         `| Direct URLs (raw / manifest upstreams / DoH / 204 / links) | ${sortedDirectUrls.length} | ${sortedDirectUrls.length - directFailures.length} | ${directFailures.length} |`,
         `| Encrypted DNS Protocols (\`h3://\` / \`quic://\`) | ${totalProtocol} | ${totalProtocol - protocolFailures.length} | ${protocolFailures.length} |`,
-        `| Surge Official Validator (\`clients/Surge/Surge.conf\`) | ${surgeApiResult.skipped ? 0 : 1} | ${!surgeApiResult.skipped && surgeApiResult.ok ? 1 : 0} | ${surgeFailures} |`,
         ""
     ];
 
@@ -840,12 +722,9 @@ if (process.env.GITHUB_STEP_SUMMARY) {
         for (const f of protocolFailures) {
             lines.push(`| protocol (${esc(f.kind)}) | \`${esc(f.url)}\` | ${esc(f.error)} |`);
         }
-        if (!surgeApiResult.ok) {
-            lines.push(`| surge-api | \`clients/Surge/Surge.conf\` | ${esc(surgeApiResult.detail)} |`);
-        }
         lines.push("");
     } else {
-        lines.push("All upstream, CDN mirror, direct, protocol, and Surge API checks passed.", "");
+        lines.push("All upstream, CDN mirror, direct, and protocol checks passed.", "");
     }
 
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);

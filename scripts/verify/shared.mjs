@@ -197,14 +197,6 @@ export function getSummary() {
     return { passed, failed };
 }
 
-const surge = readUtf8("clients/Surge/Surge.conf");
-const surfboard = readUtf8("clients/Surfboard/Surfboard.conf");
-const loon = readUtf8("clients/Loon/Loon.conf");
-const shadowrocket = readUtf8("clients/Shadowrocket/Shadowrocket.conf");
-const qx = readUtf8("clients/QuantumultX/QuantumultX.conf");
-const stash = readUtf8("clients/Stash/Stash.yaml");
-const egern = readUtf8("clients/Egern/Egern.yaml");
-const clashJs = readUtf8("clients/Clash/ClashRule.js");
 const concordJs = readUtf8("clients/Concord/ConcordRule.js");
 
 const FLAG_COMMIT_SHA = "645795fc97c0e90b57fd2796653b79428e2a5cec";
@@ -690,14 +682,6 @@ export {
     sliceSection,
     splitTopLevelCsv,
     assertNoPolicyGroupCycle,
-    surge,
-    surfboard,
-    loon,
-    shadowrocket,
-    qx,
-    stash,
-    egern,
-    clashJs,
     concordJs,
     assertCirclePngFlags,
     assertNoLegacyThirdPartySources,
