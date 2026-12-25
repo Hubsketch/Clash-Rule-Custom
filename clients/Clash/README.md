@@ -50,10 +50,10 @@ https://raw.githubusercontent.com/kanwox/Proxy-Rule/main/clients/Clash/ClashRule
 
 ## 主要特点
 
-- **按地区自动测速**：自动过滤流量、到期等提示节点；覆写脚本识别 23 个常见国家/地区（同地区达 2 个节点时自动创建 `url-test` 组），完整配置内置香港 / 日本 / 新加坡 / 台湾 / 美国五区 `url-test` 组。
+- **按地区与全局优选**：自动过滤流量、到期等提示节点；内置自定义 `GLOBAL`、全局 `智能选择`（`url-test`）、5 档 `直连`（双栈 / IPv4 优先 / IPv6 优先 / 仅 IPv4 / 仅 IPv6）与规则层 `AdBlock`（`REJECT` / `REJECT-DROP` / `PASS`）组；覆写脚本识别 23 个常见国家/地区（同地区达 2 个节点建组），完整配置内置五区 `url-test` 组。
 - **自托管规则集**：全部 `.mrs` 二进制规则集由本仓每日编译更新，流媒体使用聚合规则集 `tv-domain`，游戏平台与 Apple / Microsoft 中国大陆分发直连，广告规则每日更新，其余规则每周更新。
-- **防泄漏 DNS 与去广告**：采用 Fake-IP 模式，国内外 DNS 分流，广告域名在 DNS 层拒答，局域网、Captive Portal / LANCache 与系统对时域名直连。
-- **指纹与节点处理**：默认开启 IPv6；完整配置通过 `proxy-providers.All.override.override-expr` 为未设 `ip-version` 的节点条件注入 `dual`、为未设 `client-fingerprint` 的 TLS / REALITY 节点条件注入 `chrome`；覆写脚本同时支持重名节点处理、失效引用与成环清理及逐节点补全指纹。
+- **防泄漏 DNS 与分组出口一致**：采用 Fake-IP 模式，国内外 DNS 分流，非直连默认业务组域名默认绑定同名分组 DoH 出口，局域网、Captive Portal / LANCache 与系统对时域名直连。
+- **指纹与节点处理**：默认开启 IPv6；完整配置通过 `proxy-providers.All.override.override-expr` 为未设 `ip-version` 的节点条件注入 `dual`、为未设 `client-fingerprint` 的 TLS / REALITY 节点条件注入 `chrome`；覆写脚本同时支持自定义节点与链式代理、重名节点处理、失效引用与成环清理及逐节点补全指纹。
 
 ## 注意事项
 
@@ -80,6 +80,12 @@ https://raw.githubusercontent.com/kanwox/Proxy-Rule/main/clients/Clash/ClashRule
 | `BLOCK_QUIC` | `false` | 阻断境外 UDP 443 回退 TCP（不影响国内直连） |
 | `TCP_CONCURRENT` | `true` | 多 IP 并发建连竞速，共享入口专线或弱路由环境可关闭 |
 | `INHERIT_SUB_DNS` | `false` | 是否继承无 `fallback` 订阅的全局 DNS（默认关闭防泄漏） |
+| `ENABLE_DNS_AD_BLOCK` | `false` | 是否在 DNS 层用 `rcode://name_error` 拒答广告（开启后 `AdBlock` 组 `PASS` 不再放行） |
+| `ENABLE_GROUP_DNS_POLICY` | `true` | 是否将非直连默认业务组（不含默认直连的 `Apple` / `Microsoft`）域名 DNS 绑定至同名分组 DoH 出口 |
+| `ENABLE_GLOBAL_SMART` | `true` | 是否生成包含全部有效节点的全局自动优选组 `智能选择` |
+| `ENABLE_CHAIN_PROXY` | `false` | 是否将 `CUSTOM_PROXIES` 作为 `链式落地` 经 `链式中转` 出站 |
+| `DIALER_PROXY_NAME` | `"链式中转"` | 链式代理开启时 `CUSTOM_PROXIES` 的 `dialer-proxy` 目标 |
+| `CUSTOM_PROXIES` | `[]` | 自定义节点列表（留空不建自定义节点组；启用链式代理时必填） |
 | `DNS_LISTEN` | `"127.0.0.1:1053"` | 本地 DNS 监听地址 |
 
 **自定义国内直连域名**：少数国内站点若未被 `cn-domain` 收录，需同时在 `fake-ip-filter`、`nameserver-policy` 与 `rules` 中补充，避免仍命中 `MATCH,fake-ip` 或落入 `兜底` 代理组：
@@ -91,8 +97,8 @@ https://raw.githubusercontent.com/kanwox/Proxy-Rule/main/clients/Clash/ClashRule
 // 2. params.dns["nameserver-policy"]（置于 mergeOrderedPolicy 尾段）
 "+.example-cn-site.com": [...CN_DNS_DOH],
 
-// 3. params.rules（置于 RULE-SET,cn-domain,DIRECT 附近）
-"DOMAIN-SUFFIX,example-cn-site.com,DIRECT",
+// 3. params.rules（置于 RULE-SET,cn-domain,直连 附近）
+"DOMAIN-SUFFIX,example-cn-site.com,直连",
 ```
 
 </details>

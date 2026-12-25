@@ -54,11 +54,13 @@ check("clash-runtime: 正常订阅、城市识别、本仓 .mrs（tv-domain / ad
     });
     assert.equal(warnings.length, 0, `不应触发告警: ${warnings.join("; ")}`);
 
-    assert.equal(out["proxy-groups"][0].name, "代理", "首个策略组应为 代理");
-    assert.equal(out["proxy-groups"][1].name, "静态", "静态 应紧跟在 代理 之下");
-    const mainGroup = out["proxy-groups"][0];
-    const staticGroup = out["proxy-groups"][1];
-    assert.deepEqual(mainGroup.proxies, ["香港", "日本", "加拿大", "巴西", "静态", "直连"], "代理组应仅包含地区组 + 静态 + 直连");
+    assert.equal(out["proxy-groups"][0].name, "GLOBAL", "首个策略组应为 GLOBAL");
+    assert.equal(out["proxy-groups"][1].name, "代理", "代理 应紧跟在 GLOBAL 之下");
+    assert.equal(out["proxy-groups"][2].name, "智能选择", "智能选择 应紧跟在 代理 之下");
+    assert.equal(out["proxy-groups"][3].name, "静态", "静态 应紧跟在 智能选择 之下");
+    const mainGroup = out["proxy-groups"][1];
+    const staticGroup = out["proxy-groups"][3];
+    assert.deepEqual(mainGroup.proxies, ["香港", "日本", "加拿大", "巴西", "智能选择", "静态", "直连"], "代理组应包含地区组 + 智能选择 + 静态 + 直连");
     assert.ok(staticGroup.proxies.includes("法罗群岛 01"), "法罗群岛不应被过滤，应进入静态组");
     assert.ok(staticGroup.proxies.includes("Kowloon BGP"), "地区节点应进入静态组");
     assert.ok(!staticGroup.proxies.includes("剩余流量：10GB"), "信息节点应被过滤");
@@ -78,12 +80,16 @@ check("clash-runtime: 正常订阅、城市识别、本仓 .mrs（tv-domain / ad
         assert.deepEqual(group.proxies, expected);
         assert.equal(group.hidden, undefined, `Clash 地区组 ${region} 不应隐藏`);
     }
-    assert.equal(out["proxy-groups"].find(g => g.name === "直连").hidden, true, "Clash 直连组应保持隐藏");
+    const directGroup = out["proxy-groups"].find(g => g.name === "直连");
+    assert.equal(directGroup.hidden, undefined, "Clash 直连组应保持可见以支持切换 IP 模式");
+    assert.equal(directGroup.proxies.length, 5, "Clash 直连组应包含 5 档 IP 协议选项");
+    assert.deepEqual(out["proxy-groups"].find(g => g.name === "AdBlock").proxies, ["REJECT", "REJECT-DROP", "PASS"]);
 
     assert.equal(out["rule-providers"]["ads-domain"].url, ADS_MRS_URL);
     assert.equal(out["rule-providers"]["ads-domain"].interval, 86400, "Clash ads-domain 更新间隔应为 86400");
     assert.equal(out["rule-providers"]["tv-domain"].url, `${MRS_DOMAIN_BASE}/tv.mrs`, "Clash tv-domain 应指向本仓聚合 tv.mrs");
     assert.ok(out.rules.includes("RULE-SET,tv-domain,TV"), "Clash rules 应包含聚合 RULE-SET,tv-domain,TV");
+    assert.ok(out.rules.includes("RULE-SET,ads-domain,AdBlock"), "Clash rules 应将广告路由至 AdBlock 组");
     assertNoLegacyThirdPartySources(clashJs, "Clash");
     assert.equal(out["rule-providers"]["fakeip-filter"], undefined, "不应包含第三方 wwqgtxx fakeip-filter provider");
     assert.ok(!clashJs.includes("wwqgtxx"), "clients/Clash/ClashRule.js 不应引用 wwqgtxx");
@@ -95,8 +101,9 @@ check("clash-runtime: 正常订阅、城市识别、本仓 .mrs（tv-domain / ad
     const fif = out.dns["fake-ip-filter"];
     const appleIdx = fif.indexOf("RULE-SET,apple-domain,fake-ip");
     assert.notEqual(appleIdx, -1);
+    assert.equal(fif.includes("RULE-SET,ads-domain,real-ip"), false, "ENABLE_DNS_AD_BLOCK=false 时 fake-ip-filter 不应放行 ads-domain");
+    assert.equal(out.dns["nameserver-policy"]["rule-set:ads-domain"], undefined, "ENABLE_DNS_AD_BLOCK=false 时 DNS 层不应拒答广告");
     for (const topRealIp of [
-        "RULE-SET,ads-domain,real-ip",
         "DOMAIN-SUFFIX,home,real-ip",
         "DOMAIN,captive.apple.com,real-ip",
         "DOMAIN-SUFFIX,cmpassport.com,real-ip",
@@ -428,7 +435,7 @@ check("clash-runtime: dialer-proxy（改名映射/间接自环/ntp.dialer-proxy/
     assert.equal(byName.get("B")["dialer-proxy"], undefined, "A↔B 环应断开");
     assert.equal(byName.get("D")["dialer-proxy"], undefined, "悬空引用应删除");
     assert.equal(byName.get("E")["dialer-proxy"], "A", "有效引用应保留");
-    assert.equal(byName.get("G")["dialer-proxy"], "代理", "G 不在 代理 默认路径（香港）中，不成环应保留");
+    assert.equal(byName.get("G")["dialer-proxy"], undefined, "G -> 代理 -> 智能选择 -> G 潜在成环应保守断开");
     assert.equal(byName.get("HK 03")["dialer-proxy"], undefined, "HK 03 -> 代理 -> 香港 -> HK 03 间接自环应断开");
     assert.equal(byName.get("US 01")["dialer-proxy"], undefined, "US 01 -> AI (default-selected: 美国) -> US 01 成环应断开");
     assert.equal(byName.get("US 02")["dialer-proxy"], "日本", "跨地区 US 02 -> 日本 不成环应保留");
@@ -495,7 +502,7 @@ check("clash-runtime: REGION_MIN_NODES=0 下限保护不会产生空地区组", 
     const out = main({
         proxies: [{ name: "HK 01", type: "ss", server: "1.1.1.1", port: 443 }]
     });
-    const regionGroups = out["proxy-groups"].filter(g => g.type === "url-test");
+    const regionGroups = out["proxy-groups"].filter(g => g.type === "url-test" && g.name !== "智能选择");
     assert.equal(regionGroups.length, 1, "只应建有至少 1 个匹配节点的 HK 组");
     assert.deepEqual(regionGroups[0].proxies, ["HK 01"]);
 });
@@ -517,7 +524,7 @@ check("clash-runtime: 23 地区扩展城市、circle/128 与 Qure 图标及边�
     const patched = clashJs.replace(/const REGION_MIN_NODES = \d+;/, "const REGION_MIN_NODES = 1;");
     const { main } = loadClashMain(patched);
     const out = main({ proxies });
-    const regionGroups = out["proxy-groups"].filter(g => g.type === "url-test");
+    const regionGroups = out["proxy-groups"].filter(g => g.type === "url-test" && g.name !== "智能选择");
     const byRegion = new Map(regionGroups.map(g => [g.name, g.proxies]));
     assert.equal(byRegion.size, 23, "23 个地区应全部建组");
     assert.deepEqual(regionGroups.map(g => g.name), REGION_ORDER, "Clash 23 个地区组顺序应与规范一致");
@@ -528,7 +535,7 @@ check("clash-runtime: 23 地区扩展城市、circle/128 与 Qure 图标及边�
     assert.deepEqual(byRegion.get("巴西"), ["São Paulo 01"]);
     assert.ok(!clashJs.includes("circle-flags"), "clients/Clash/ClashRule.js 不应引用 circle-flags");
     for (const g of out["proxy-groups"]) {
-        if (g.type === "url-test") {
+        if (g.type === "url-test" && g.name !== "智能选择") {
             assert.equal(
                 g.icon,
                 `${FLAG_ICON_BASE}/${REGION_ICON_CODES[g.name]}.png`,

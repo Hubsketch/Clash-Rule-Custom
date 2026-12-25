@@ -1872,10 +1872,13 @@ check("regex-other-nodes: 9 端全部 13 业务组与兜底组过滤正则一致
 
     for (const target of YAML_TARGETS) {
         const cfg = buildStaticConfigObject(target);
-        assert.equal(cfg["proxy-groups"][0].name, "代理", `${target.outputRel} 首个策略组应为 代理`);
-        assert.equal(cfg["proxy-groups"][1].name, "静态", `${target.outputRel} 静态 应紧跟在 代理 之下`);
-        assert.equal(cfg["proxy-groups"][0]["include-all"], undefined, `${target.outputRel} 代理组不应直接 include-all`);
-        assert.equal(cfg["proxy-groups"][1]["include-all"], true, `${target.outputRel} 静态组应开启 include-all`);
+        assert.equal(cfg["proxy-groups"][0].name, "GLOBAL", `${target.outputRel} 首个策略组应为 GLOBAL`);
+        assert.equal(cfg["proxy-groups"][1].name, "代理", `${target.outputRel} 代理 应紧跟在 GLOBAL 之下`);
+        assert.equal(cfg["proxy-groups"][2].name, "智能选择", `${target.outputRel} 智能选择 应紧跟在 代理 之下`);
+        assert.equal(cfg["proxy-groups"][3].name, "静态", `${target.outputRel} 静态 应紧跟在 智能选择 之下`);
+        assert.equal(cfg["proxy-groups"][1]["include-all"], undefined, `${target.outputRel} 代理组不应直接 include-all`);
+        assert.equal(cfg["proxy-groups"][2]["include-all"], true, `${target.outputRel} 智能选择组应开启 include-all`);
+        assert.equal(cfg["proxy-groups"][3]["include-all"], true, `${target.outputRel} 静态组应开启 include-all`);
         const aiGroup = cfg["proxy-groups"].find(g => g.name === "AI");
         assert.ok(aiGroup && typeof aiGroup["exclude-filter"] === "string", `${target.outputRel} AI 组应配置 exclude-filter`);
         const canonicalExclude = aiGroup["exclude-filter"];
@@ -1914,6 +1917,7 @@ check("clash-concord-yaml: ClashRule.yaml 与 ConcordRule.yaml 一致性、overr
         "profile",
         "sniffer",
         "dns",
+        "proxies",
         "proxy-providers",
         "proxy-groups",
         "rule-providers",
@@ -1929,7 +1933,7 @@ check("clash-concord-yaml: ClashRule.yaml 与 ConcordRule.yaml 一致性、overr
         "bbr3",
         "sub-rules"
     ];
-    const builtins = new Set(["DIRECT", "REJECT", "REJECT-DROP"]);
+    const builtins = new Set(["DIRECT", "REJECT", "REJECT-DROP", "PASS"]);
 
     for (const target of YAML_TARGETS) {
         const disk = readUtf8(target.outputRel);
@@ -2000,6 +2004,7 @@ check("clash-concord-yaml: ClashRule.yaml 与 ConcordRule.yaml 一致性、overr
             assert.equal(excludeRe.test(sample), false, `${target.outputRel} exclude-filter 误杀: ${sample}`);
         }
 
+        const proxyNames = new Set((cfg.proxies || []).map(p => p.name));
         const groupNames = new Set();
         const groupEdges = new Map();
         for (const g of cfg["proxy-groups"]) {
@@ -2010,7 +2015,7 @@ check("clash-concord-yaml: ClashRule.yaml 与 ConcordRule.yaml 一致性、overr
         for (const g of cfg["proxy-groups"]) {
             for (const member of g.proxies || []) {
                 assert.ok(
-                    groupNames.has(member) || builtins.has(member),
+                    groupNames.has(member) || proxyNames.has(member) || builtins.has(member),
                     `${target.outputRel} 组 ${g.name} 引用了不存在成员: ${member}`
                 );
                 if (groupNames.has(member)) groupEdges.get(g.name).push(member);
@@ -2032,9 +2037,9 @@ check("clash-concord-yaml: ClashRule.yaml 与 ConcordRule.yaml 一致性、overr
         assert.equal(cfg["rule-providers"]["ads-domain"].interval, 86400, `${target.outputRel} ads-domain 更新间隔应为 86400`);
 
         for (const [cnRule, mainRule] of [
-            ["RULE-SET,games-download-cn-domain,DIRECT", "RULE-SET,steam-domain,Steam"],
-            ["RULE-SET,apple-cn-domain,DIRECT", "RULE-SET,apple-domain,Apple"],
-            ["RULE-SET,microsoft-cn-domain,DIRECT", "RULE-SET,microsoft-domain,Microsoft"]
+            ["RULE-SET,games-download-cn-domain,直连", "RULE-SET,steam-domain,Steam"],
+            ["RULE-SET,apple-cn-domain,直连", "RULE-SET,apple-domain,Apple"],
+            ["RULE-SET,microsoft-cn-domain,直连", "RULE-SET,microsoft-domain,Microsoft"]
         ]) {
             const cnIdx = cfg.rules.indexOf(cnRule);
             const mainIdx = cfg.rules.indexOf(mainRule);

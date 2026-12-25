@@ -400,9 +400,9 @@ function assertScriptCrossReferences(out, label, extraBuiltins = []) {
     assert.ok(out.rules.includes("AND,((DST-PORT,123),(NETWORK,udp)),DIRECT"), `${label} 缺少 NTP 直连规则`);
 
     for (const [cnRule, mainRule] of [
-        ["RULE-SET,games-download-cn-domain,DIRECT", "RULE-SET,steam-domain,Steam"],
-        ["RULE-SET,apple-cn-domain,DIRECT", "RULE-SET,apple-domain,Apple"],
-        ["RULE-SET,microsoft-cn-domain,DIRECT", "RULE-SET,microsoft-domain,Microsoft"]
+        ["RULE-SET,games-download-cn-domain,直连", "RULE-SET,steam-domain,Steam"],
+        ["RULE-SET,apple-cn-domain,直连", "RULE-SET,apple-domain,Apple"],
+        ["RULE-SET,microsoft-cn-domain,直连", "RULE-SET,microsoft-domain,Microsoft"]
     ]) {
         const cnIdx = out.rules.indexOf(cnRule);
         const mainIdx = out.rules.indexOf(mainRule);
@@ -560,7 +560,7 @@ function assertScriptCrossReferences(out, label, extraBuiltins = []) {
     }
 
     const nspKeys = Object.keys(out.dns["nameserver-policy"] || {});
-    assert.equal(nspKeys[0], "rule-set:ads-domain", `${label} nameserver-policy 首位必须为 rule-set:ads-domain`);
+    const hasAdsNsp = nspKeys[0] === "rule-set:ads-domain";
     assert.equal(nspKeys[nspKeys.length - 1], "rule-set:cn-domain", `${label} nameserver-policy 末位必须为 rule-set:cn-domain`);
     const privIdx = nspKeys.indexOf("rule-set:private-domain");
     assert.ok(privIdx > 0, `${label} nameserver-policy 应包含 rule-set:private-domain 隔离段`);
@@ -581,11 +581,12 @@ function assertScriptCrossReferences(out, label, extraBuiltins = []) {
         "ntp.tencent.com",
         "ntp.ntsc.ac.cn"
     ]);
+    const invariantStart = hasAdsNsp ? 1 : 0;
     for (const key of builtinInvariantKeys) {
         const idx = nspKeys.indexOf(key);
-        assert.ok(idx > 0 && idx < privIdx, `${label} nameserver-policy 内置强不变量键 ${key} 须位于 ads-domain 与 private-domain 之间`);
+        assert.ok(idx >= invariantStart && idx < privIdx, `${label} nameserver-policy 内置强不变量键 ${key} 须位于 private-domain 之前`);
     }
-    for (let i = 1; i < privIdx; i++) {
+    for (let i = invariantStart; i < privIdx; i++) {
         assert.ok(
             builtinInvariantKeys.has(nspKeys[i]),
             `${label} nameserver-policy 订阅键 ${nspKeys[i]} 不得排在 rule-set:private-domain 之前`

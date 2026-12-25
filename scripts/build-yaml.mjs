@@ -298,13 +298,38 @@ export function buildStaticConfigObject(target) {
     const testUrlProxy = extractStringConst(sourceCode, "TEST_URL_PROXY", target.sourceRel);
     const regionRegexes = extractCoreRegionRegexes(sourceCode, target.sourceRel);
     const coreRegionsExcludeFilter = `(?i)(${CORE_REGIONS.map(r => regionRegexes.get(r).slice(4)).join("|")})`;
+    const excludeDirectType = "direct|reject|rematch|dns";
+    const directProxies = (out.proxies || []).filter(p => p && p.type === "direct");
+    const directProxyNameSet = new Set(directProxies.map(p => p.name));
+
+    const buildAutoGroup = (group, extra = {}) => {
+        const next = {
+            name: group.name,
+            type: group.type,
+            icon: group.icon,
+            "include-all": true,
+            "exclude-type": excludeDirectType,
+            ...extra,
+            "empty-fallback": group["empty-fallback"],
+            url: group.url,
+            interval: group.interval,
+            tolerance: group.tolerance,
+            lazy: group.lazy,
+            timeout: group.timeout,
+            "max-failed-times": group["max-failed-times"],
+            "expected-status": group["expected-status"]
+        };
+        if (group["policy-priority"]) {
+            next["policy-priority"] = group["policy-priority"];
+        }
+        return next;
+    };
 
     const proxyGroups = out["proxy-groups"].map(group => {
-        if (group.name === "直连") {
+        if (group.name === "GLOBAL" || group.name === "直连" || group.name === "AdBlock") {
             return {
                 name: group.name,
                 type: group.type,
-                hidden: group.hidden,
                 icon: group.icon,
                 proxies: [...group.proxies]
             };
@@ -320,39 +345,28 @@ export function buildStaticConfigObject(target) {
             };
         }
 
+        if (group.name === "智能选择") {
+            return buildAutoGroup(group);
+        }
+
         if (group.name === "静态") {
             return {
                 name: group.name,
                 type: group.type,
                 icon: group.icon,
                 "include-all": true,
+                "exclude-type": excludeDirectType,
                 "empty-fallback": group["empty-fallback"]
             };
         }
 
         if (CORE_REGION_SET.has(group.name)) {
-            const next = {
-                name: group.name,
-                type: group.type,
-                icon: group.icon,
-                "include-all": true,
-                filter: regionRegexes.get(group.name),
-                "empty-fallback": group["empty-fallback"],
-                url: group.url,
-                interval: group.interval,
-                tolerance: group.tolerance,
-                lazy: group.lazy,
-                timeout: group.timeout,
-                "max-failed-times": group["max-failed-times"],
-                "expected-status": group["expected-status"]
-            };
-            if (group["policy-priority"]) {
-                next["policy-priority"] = group["policy-priority"];
-            }
-            return next;
+            return buildAutoGroup(group, { filter: regionRegexes.get(group.name) });
         }
 
-        const staticProxies = (group.proxies || []).filter(name => !SYNTHETIC_NODE_NAMES.has(name));
+        const staticProxies = (group.proxies || []).filter(
+            name => !SYNTHETIC_NODE_NAMES.has(name) && !directProxyNameSet.has(name)
+        );
         const next = {
             name: group.name,
             type: group.type
@@ -363,6 +377,7 @@ export function buildStaticConfigObject(target) {
         next.icon = group.icon;
         next.proxies = staticProxies;
         next["include-all"] = true;
+        next["exclude-type"] = excludeDirectType;
         next["exclude-filter"] = coreRegionsExcludeFilter;
         if (group["empty-fallback"]) {
             next["empty-fallback"] = group["empty-fallback"];
@@ -408,6 +423,7 @@ export function buildStaticConfigObject(target) {
         profile: out.profile,
         sniffer: out.sniffer,
         dns: out.dns,
+        proxies: directProxies,
         "proxy-providers": {
             All: providerAll
         },
@@ -433,6 +449,7 @@ export function renderStaticYaml(target, config = buildStaticConfigObject(target
         ["profile"],
         ["sniffer"],
         ["dns"],
+        ["proxies"],
         ["proxy-providers"],
         ["proxy-groups"],
         ["rule-providers"],

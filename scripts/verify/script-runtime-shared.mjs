@@ -35,8 +35,8 @@ export function runSharedScriptRuntimeChecks({
         });
         assert.deepEqual(
             outSingle["proxy-groups"].find(g => g.name === "代理").proxies,
-            ["静态", "直连"],
-            `${label}: 单节点未建地区组时 代理 应回退 ["静态", "直连"]`
+            ["智能选择", "静态", "直连"],
+            `${label}: 单节点未建地区组时 代理 应包含 ["智能选择", "静态", "直连"]`
         );
 
         const outBadDns = main({
@@ -351,7 +351,7 @@ export function runSharedScriptRuntimeChecks({
         assert.equal(appleWithUs["default-selected"], "直连", `${crossRefLabel} Apple 应默认选中 直连`);
         assert.equal(msWithUs["default-selected"], "直连", `${crossRefLabel} Microsoft 应默认选中 直连`);
         assert.equal(ytWithUs["default-selected"], undefined, `${crossRefLabel} 未配置默认项的策略组不应输出 default-selected`);
-        assert.deepEqual(aiWithUs.proxies.slice(0, 4), ["代理", "直连", "香港", "美国"], `${crossRefLabel} AI 的 proxies 顺序不应被改变`);
+        assert.deepEqual(aiWithUs.proxies.slice(0, 5), ["代理", "直连", "智能选择", "香港", "美国"], `${crossRefLabel} AI 的 proxies 顺序不应被改变`);
         assert.deepEqual(appleWithUs.proxies.slice(0, 2), ["代理", "直连"], `${crossRefLabel} Apple 的 proxies 顺序不应被改变`);
         assert.deepEqual(msWithUs.proxies.slice(0, 2), ["代理", "直连"], `${crossRefLabel} Microsoft 的 proxies 顺序不应被改变`);
 
@@ -538,5 +538,70 @@ export function runSharedScriptRuntimeChecks({
             }
         });
         assert.equal(outNoPolicy.dns["proxy-server-nameserver-policy"], undefined);
+    });
+
+    check(`${label}-shared: ENABLE_DNS_AD_BLOCK、ENABLE_GROUP_DNS_POLICY 与链式代理开关`, () => {
+        const outDnsAd = loadMain(patchConst("ENABLE_DNS_AD_BLOCK", "false", "true")).main({
+            proxies: [{ ...okNode, name: "HK 01", server: "1.1.1.1" }]
+        });
+        assert.equal(outDnsAd.dns["fake-ip-filter"][0], "RULE-SET,ads-domain,real-ip");
+        assert.deepEqual(outDnsAd.dns["nameserver-policy"]["rule-set:ads-domain"], ["rcode://name_error"]);
+
+        const { main } = loadMain();
+        const outGroupDns = main({
+            proxies: [{ ...okNode, name: "HK 01", server: "1.1.1.1" }]
+        });
+        const nsp = outGroupDns.dns["nameserver-policy"];
+        const nspKeys = Object.keys(nsp);
+        const msCnIdx = nspKeys.indexOf("rule-set:microsoft-cn-domain");
+        const cnIdx = nspKeys.indexOf("rule-set:cn-domain");
+        for (const [rs, group] of [
+            ["youtube-domain", "YouTube"],
+            ["twitter-domain", "X"],
+            ["tiktok-domain", "TikTok"],
+            ["telegram-domain", "Telegram"],
+            ["spotify-domain", "Spotify"],
+            ["ai-domain", "AI"],
+            ["github-domain", "GitHub"],
+            ["steam-domain", "Steam"],
+            ["paypal-domain", "PayPal"],
+            ["tv-domain", "TV"],
+            ["google-domain", "Google"]
+        ]) {
+            const key = `rule-set:${rs}`;
+            const idx = nspKeys.indexOf(key);
+            assert.ok(idx > msCnIdx && idx < cnIdx, `${crossRefLabel} ${key} 须位于 microsoft-cn-domain 与 cn-domain 之间`);
+            assert.deepEqual(nsp[key], [
+                `https://1.1.1.1/dns-query#${group}`,
+                `https://8.8.8.8/dns-query#${group}`
+            ]);
+        }
+        assert.equal(nsp["rule-set:apple-domain"], undefined, `${crossRefLabel} Apple 默认直连，不应绑定海外分组 DoH`);
+        assert.equal(nsp["rule-set:microsoft-domain"], undefined, `${crossRefLabel} Microsoft 默认直连，不应绑定海外分组 DoH`);
+        assert.equal(outGroupDns["proxy-groups"].some(g => ["低倍率", "高倍率", "家宽"].includes(g.name)), false, `${crossRefLabel} 不应生成倍率/家宽组`);
+
+        const outGroupDnsOff = loadMain(patchConst("ENABLE_GROUP_DNS_POLICY", "true", "false")).main({
+            proxies: [{ ...okNode, name: "HK 01", server: "1.1.1.1" }]
+        });
+        assert.equal(outGroupDnsOff.dns["nameserver-policy"]["rule-set:ai-domain"], undefined);
+
+        const patchedChain = patchConst("ENABLE_CHAIN_PROXY", "false", "true").replace(
+            "const CUSTOM_PROXIES = [];",
+            'const CUSTOM_PROXIES = [{ name: "落地 VPS", type: "ss", server: "alias.home.example", port: 443, cipher: "aes-128-gcm", password: "p" }];'
+        );
+        const outChain = loadMain(patchedChain).main({
+            hosts: { "alias.home.example": "real.home.example" },
+            proxies: [
+                { ...okNode, name: "HK 01", server: "1.1.1.1" },
+                { ...okNode, name: "HK 02", server: "1.1.1.2" }
+            ]
+        });
+        const landing = outChain.proxies.find(p => p.name === "落地 VPS");
+        assert.equal(landing["dialer-proxy"], "链式中转");
+        assert.equal(landing.server, "alias.home.example", "自定义节点不应参与 hosts 展开");
+        assert.deepEqual(outChain["proxy-groups"].find(g => g.name === "链式落地").proxies, ["落地 VPS"]);
+        const relayGroup = outChain["proxy-groups"].find(g => g.name === "链式中转");
+        assert.ok(relayGroup && !relayGroup.proxies.includes("链式落地") && !relayGroup.proxies.includes("落地 VPS"), "链式中转不得包含落地组或自建节点");
+        assertScriptCrossReferences(outChain, crossRefLabel, extraBuiltins);
     });
 }

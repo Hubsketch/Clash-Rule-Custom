@@ -17,8 +17,14 @@ const TEST_URL_PROXY = "https://www.gstatic.com/generate_204";
 const PREFER_H3 = false;          // DoH 并发尝试 HTTP/3：UDP 被限速或不支持时反而更慢
 const BLOCK_QUIC = false;         // 拒绝非国内流量 UDP 443（REJECT-DROP）迫使回退 TCP；仅节点不支持 UDP 时开
 const TCP_CONCURRENT = true;      // 多 IP 并发建连竞速：共享入口专线或弱路由环境可关闭
-const INHERIT_SUB_DNS = false;    // 是否继承无 fallback 订阅的 nameserver（默认锁定脚本内置海外代理 DoH 防泄漏）
-const DNS_LISTEN = "127.0.0.1:1053"; // 本地 DNS 监听地址（回环非特权端口，供 params.dns.listen 与自指上游检测共用）
+const INHERIT_SUB_DNS = false;        // 是否继承无 fallback 订阅的 nameserver（默认锁定脚本内置海外代理 DoH 防泄漏）
+const ENABLE_DNS_AD_BLOCK = false;    // 是否在 DNS 层通过 rcode://name_error 拒答广告（关闭后由 AdBlock 组支持一键 PASS）
+const ENABLE_GROUP_DNS_POLICY = true; // 是否将非直连默认业务组的域名 DNS 绑定至同名分组出口
+const ENABLE_GLOBAL_SMART = true;     // 是否生成包含全部有效节点的全局智能组「智能选择」
+const ENABLE_CHAIN_PROXY = false;     // 是否启用链式代理（CUSTOM_PROXIES 作为「链式落地」，经「链式中转」出站）
+const DIALER_PROXY_NAME = "链式中转";  // 链式代理开启时 CUSTOM_PROXIES 的 dialer-proxy 目标
+const CUSTOM_PROXIES = [];            // 自定义节点列表（留空不建自定义节点组；启用链式代理时必填）
+const DNS_LISTEN = "127.0.0.1:1053";  // 本地 DNS 监听地址（回环非特权端口，供 params.dns.listen 与自指上游检测共用）
 
 // 部分客户端脚本引擎无 console.warn：统一经此降级输出，避免 TypeError 中断转换
 const warnLog = (...args) => {
@@ -217,6 +223,15 @@ const MULTI_PART_TLDS = new Set([
     "com.sg", "com.au", "net.au", "org.au", "com.br", "co.kr",
     "com.my", "com.tr", "co.in"
 ]);
+
+// 直连出站档位：供「直连」策略组在面板上切换双栈与 IPv4 / IPv6 偏好
+const DIRECT_PROXIES = [
+    { name: "🇨🇳 直连 | 双栈", type: "direct" },
+    { name: "🇨🇳 直连 | IPv4优先", type: "direct", "ip-version": "ipv4-prefer" },
+    { name: "🇨🇳 直连 | IPv6优先", type: "direct", "ip-version": "ipv6-prefer" },
+    { name: "🇨🇳 直连 | 仅IPv4", type: "direct", "ip-version": "ipv4" },
+    { name: "🇨🇳 直连 | 仅IPv6", type: "direct", "ip-version": "ipv6" }
+];
 
 const VIRTUAL_PROXY_TYPES = new Set(["direct", "reject", "dns", "rematch"]);
 const NATURAL_CHUNK_RE = /(\d+)|(\D+)/g;
@@ -665,7 +680,7 @@ const concordFixDialers = (
 
     const known = new Set([
         ...resolvedOutboundNames,
-        ...groups.map(group => group.name),
+        ...groups.map(group => group.name).filter(name => name !== "GLOBAL"),
         ...[...BUILTIN_POLICIES].filter(isOutboundBuiltin),
         ...(tailscaleEnabled ? ["TAILSCALE"] : [])
     ]);
@@ -807,7 +822,7 @@ const concordFixInbounds = (
 ) => {
     const known = new Set([
         ...params.proxies.map(proxy => proxy.name),
-        ...params["proxy-groups"].map(group => group.name),
+        ...params["proxy-groups"].map(group => group.name).filter(name => name !== "GLOBAL"),
         ...[...BUILTIN_POLICIES].filter(
             name =>
                 name !== "RULES" &&
@@ -1270,8 +1285,13 @@ function main(params, profileName) {
 
     const OWN_GROUPS = [
         "代理",
+        "智能选择",
         "静态",
         "直连",
+        "AdBlock",
+        "自建节点",
+        "链式落地",
+        DIALER_PROXY_NAME,
         "兜底",
         ...apps.map(app => app.name)
     ];
@@ -2467,7 +2487,7 @@ function main(params, profileName) {
         // 4) private-domain / cn-domain 兜底 real-ip，其余一律 fake-ip
         "fake-ip-filter": [
             ...new Set([
-                "RULE-SET,ads-domain,real-ip",
+                ...(ENABLE_DNS_AD_BLOCK ? ["RULE-SET,ads-domain,real-ip"] : []),
                 "DOMAIN-SUFFIX,lan,real-ip",
                 "DOMAIN-SUFFIX,local,real-ip",
                 "DOMAIN-SUFFIX,home,real-ip",
@@ -2537,10 +2557,12 @@ function main(params, profileName) {
         // true：DIRECT 命中域名先走 nameserver-policy，未被覆盖才落到 direct-nameserver
         "direct-nameserver-follow-policy": true,
         // 按 5 段顺序构造（连续域名合并为单个 DomainTrie，遇 rule-set 切段）：
-        // 广告拒答 → 本地/Portal/LANCache/NTP 独立 Trie → private-domain 隔离段 → 订阅 subPolicy 独立 Trie → 国内分发与国内域名 IP-DoH
+        // 广告拒答（开启 ENABLE_DNS_AD_BLOCK 时）→ 本地/Portal/LANCache/NTP 独立 Trie → private-domain 隔离段 → 订阅 subPolicy 独立 Trie → 国内分发与国内域名 IP-DoH
         "nameserver-policy": mergeOrderedPolicy(
             {
-                "rule-set:ads-domain": ["rcode://name_error"],
+                ...(ENABLE_DNS_AD_BLOCK
+                    ? { "rule-set:ads-domain": ["rcode://name_error"] }
+                    : {}),
                 "+.home": ["system://"],
                 "captive.apple.com": ["system://"],
                 "+.msftconnecttest.com": ["system://"],
@@ -2563,6 +2585,29 @@ function main(params, profileName) {
                 "rule-set:games-download-cn-domain": [...CN_DNS_DOH],
                 "rule-set:apple-cn-domain": [...CN_DNS_DOH],
                 "rule-set:microsoft-cn-domain": [...CN_DNS_DOH],
+                ...(ENABLE_GROUP_DNS_POLICY
+                    ? Object.fromEntries(
+                          [
+                              ["youtube-domain", "YouTube"],
+                              ["twitter-domain", "X"],
+                              ["tiktok-domain", "TikTok"],
+                              ["telegram-domain", "Telegram"],
+                              ["spotify-domain", "Spotify"],
+                              ["ai-domain", "AI"],
+                              ["github-domain", "GitHub"],
+                              ["steam-domain", "Steam"],
+                              ["paypal-domain", "PayPal"],
+                              ["tv-domain", "TV"],
+                              ["google-domain", "Google"]
+                          ].map(([rs, group]) => [
+                              `rule-set:${rs}`,
+                              [
+                                  `https://1.1.1.1/dns-query#${group}`,
+                                  `https://8.8.8.8/dns-query#${group}`
+                              ]
+                          ])
+                      )
+                    : {}),
                 "rule-set:cn-domain": [...CN_DNS_DOH]
             }
         )
@@ -2829,9 +2874,99 @@ function main(params, profileName) {
         }
     });
 
+    const directCopies = [];
+    for (const dp of DIRECT_PROXIES) {
+        if (!usedProxyNames.has(dp.name)) {
+            directCopies.push({ ...dp });
+            usedProxyNames.add(dp.name);
+            PROXY_NAMES.add(dp.name);
+        }
+    }
+
+    const customCopies = [];
+    const customProxyNames = [];
+    const customProxyNameSet = new Set();
+    if (Array.isArray(CUSTOM_PROXIES)) {
+        for (const rawCustom of CUSTOM_PROXIES) {
+            if (!isPlainObject(rawCustom) || typeof rawCustom.name !== "string") {
+                continue;
+            }
+            const rawName = rawCustom.name.trim();
+            if (!rawName) continue;
+            const copy = JSON.parse(JSON.stringify(rawCustom));
+            let name = rawName;
+            if (RESERVED_NAMES.has(name) || usedProxyNames.has(name)) {
+                let suffix = 0;
+                let candidate = name;
+                do {
+                    suffix++;
+                    candidate =
+                        "自建·" + rawName + (suffix > 1 ? "·" + suffix : "");
+                } while (
+                    RESERVED_NAMES.has(candidate) ||
+                    usedProxyNames.has(candidate)
+                );
+                name = candidate;
+            }
+            copy.name = name;
+            if (ENABLE_CHAIN_PROXY && !copy["dialer-proxy"]) {
+                copy["dialer-proxy"] = DIALER_PROXY_NAME;
+            }
+            customCopies.push(copy);
+            customProxyNames.push(name);
+            customProxyNameSet.add(name);
+            usedProxyNames.add(name);
+            PROXY_NAMES.add(name);
+        }
+    }
+
+    if (customCopies.length > 0 || directCopies.length > 0) {
+        params.proxies = [...params.proxies, ...customCopies, ...directCopies];
+    }
+
+    const hasGlobalSmart = ENABLE_GLOBAL_SMART && usableNames.length > 0;
+    const customGroupName =
+        customProxyNames.length > 0
+            ? ENABLE_CHAIN_PROXY
+                ? "链式落地"
+                : "自建节点"
+            : null;
+    const chainGroupName =
+        ENABLE_CHAIN_PROXY && customProxyNames.length > 0
+            ? DIALER_PROXY_NAME
+            : null;
+
+    // 地区组与全局智能组默认使用 Concord 原生 smart 组，支持失败重拨与域名粘性
+    const regionGroupType =
+        REGION_GROUP_TYPE === "url-test" ? "url-test" : "smart";
+    const smartPriority =
+        regionGroupType === "smart" &&
+        typeof SMART_POLICY_PRIORITY === "string" &&
+        SMART_POLICY_PRIORITY.trim() !== ""
+            ? { "policy-priority": SMART_POLICY_PRIORITY.trim() }
+            : {};
+
     const groups = [];
 
-    // 代理：地区优选组 → 静态 → 直连；无可用地区组时静态置前避免默认落入直连，无可用节点时填充 REJECT 占位
+    // GLOBAL：显式排序全局入口，避免回落到内核平铺列表
+    groups.push({
+        name: "GLOBAL",
+        type: "select",
+        icon: qureIcon("Global.png"),
+        proxies: [
+            "代理",
+            ...(hasGlobalSmart ? ["智能选择"] : []),
+            "静态",
+            ...apps.map(app => app.name),
+            ...activeRegionNames,
+            ...(customGroupName ? [customGroupName] : []),
+            ...(chainGroupName ? [chainGroupName] : []),
+            "兜底",
+            "直连"
+        ]
+    });
+
+    // 代理：地区优选组 → 全局智能 → 自定义/链式落地 → 静态 → 直连
     groups.push({
         name: "代理",
         type: "select",
@@ -2839,13 +2974,46 @@ function main(params, profileName) {
         proxies:
             usableNames.length > 0
                 ? hasActiveRegions
-                    ? [...activeRegionNames, "静态", "直连"]
-                    : ["静态", "直连"]
-                : ["REJECT", "直连"],
+                    ? [
+                          ...activeRegionNames,
+                          ...(hasGlobalSmart ? ["智能选择"] : []),
+                          ...(customGroupName ? [customGroupName] : []),
+                          "静态",
+                          "直连"
+                      ]
+                    : [
+                          ...(hasGlobalSmart ? ["智能选择"] : []),
+                          ...(customGroupName ? [customGroupName] : []),
+                          "静态",
+                          "直连"
+                      ]
+                : [
+                      ...(customGroupName ? [customGroupName] : []),
+                      "REJECT",
+                      "直连"
+                  ],
         "empty-fallback": "REJECT"
     });
 
-    // 静态：包含全部有效节点，供手动直选单节点
+    if (hasGlobalSmart) {
+        groups.push({
+            name: "智能选择",
+            type: regionGroupType,
+            icon: qureIcon("Auto.png"),
+            proxies: [...usableNames],
+            "empty-fallback": "REJECT",
+            url: TEST_URL_PROXY,
+            interval: 300,
+            tolerance: 30,
+            lazy: true,
+            timeout: 5000,
+            "max-failed-times": 5,
+            "expected-status": 204,
+            ...smartPriority
+        });
+    }
+
+    // 静态：包含全部有效订阅节点，供手动直选单节点
     groups.push({
         name: "静态",
         type: "select",
@@ -2854,18 +3022,56 @@ function main(params, profileName) {
         "empty-fallback": "REJECT"
     });
 
-    // 隐藏直连组，供策略组统一引用
+    if (customGroupName) {
+        groups.push({
+            name: customGroupName,
+            type: "select",
+            icon: qureIcon("Server.png"),
+            proxies: [...customProxyNames],
+            "empty-fallback": "REJECT"
+        });
+    }
+
+    if (chainGroupName) {
+        groups.push({
+            name: chainGroupName,
+            type: "select",
+            icon: qureIcon("LinkCube.png"),
+            proxies:
+                usableNames.length > 0
+                    ? [
+                          "代理",
+                          ...(hasGlobalSmart ? ["智能选择"] : []),
+                          ...activeRegionNames,
+                          "静态",
+                          ...usableNames
+                      ]
+                    : ["REJECT"],
+            "empty-fallback": "REJECT"
+        });
+    }
+
+    // 直连：支持在面板上切换双栈与 IPv4 / IPv6 偏好
     groups.push({
         name: "直连",
         type: "select",
-        hidden: true,
         icon: qureIcon("Direct.png"),
-        proxies: ["DIRECT"]
+        proxies: directCopies.map(p => p.name)
+    });
+
+    // AdBlock：规则层去广告开关，遇到误拦可直接切 PASS 放行
+    groups.push({
+        name: "AdBlock",
+        type: "select",
+        icon: qureIcon("Advertising.png"),
+        proxies: ["REJECT", "REJECT-DROP", "PASS"]
     });
 
     const appProxiesList = [
         "代理",
         "直连",
+        ...(hasGlobalSmart ? ["智能选择"] : []),
+        ...(customGroupName ? [customGroupName] : []),
         ...activeRegionNames
     ];
 
@@ -2882,16 +3088,6 @@ function main(params, profileName) {
             proxies: appProxies
         });
     });
-
-    // 地区组默认使用 Concord 原生 smart 组，支持失败重拨与域名粘性
-    const regionGroupType =
-        REGION_GROUP_TYPE === "url-test" ? "url-test" : "smart";
-    const smartPriority =
-        regionGroupType === "smart" &&
-        typeof SMART_POLICY_PRIORITY === "string" &&
-        SMART_POLICY_PRIORITY.trim() !== ""
-            ? { "policy-priority": SMART_POLICY_PRIORITY.trim() }
-            : {};
 
     activeRegions.forEach(region => {
         groups.push({
@@ -2945,13 +3141,13 @@ function main(params, profileName) {
         "DOMAIN-SUFFIX,msftncsi.com,DIRECT",
         "DOMAIN,lancache.steamcontent.com,DIRECT",
         "RULE-SET,private-ip,DIRECT,no-resolve",
-        "RULE-SET,ads-domain,REJECT",
+        "RULE-SET,ads-domain,AdBlock",
         // 群晖官方服务及其 DDNS 直连；须早于 proxy-domain 和 MATCH
-        "RULE-SET,synology-domain,DIRECT",
+        "RULE-SET,synology-domain,直连",
         // 游戏平台及 Apple / Microsoft 中国大陆服务直连；须早于 Steam / Apple / Microsoft 分流组
-        "RULE-SET,games-download-cn-domain,DIRECT",
-        "RULE-SET,apple-cn-domain,DIRECT",
-        "RULE-SET,microsoft-cn-domain,DIRECT",
+        "RULE-SET,games-download-cn-domain,直连",
+        "RULE-SET,apple-cn-domain,直连",
+        "RULE-SET,microsoft-cn-domain,直连",
         // 系统对时优先于业务分流：很多节点丢弃/限制 UDP 123，时间偏差会连带导致全局 TLS 证书校验失败
         "AND,((DST-PORT,123),(NETWORK,udp)),DIRECT",
         ...(BLOCK_QUIC
@@ -2980,9 +3176,9 @@ function main(params, profileName) {
 
         "RULE-SET,proxy-domain,代理",
 
-        "RULE-SET,cn-domain,DIRECT",
+        "RULE-SET,cn-domain,直连",
 
-        "RULE-SET,cn-ip,DIRECT",
+        "RULE-SET,cn-ip,直连",
 
         "MATCH,兜底",
         // 当兜底所选节点不支持 UDP（udp: false）时，Concord 会跳过 MATCH 继续向下匹配并默认回退 DIRECT；
@@ -3058,6 +3254,7 @@ function main(params, profileName) {
                 );
             for (const proxy of params.proxies) {
                 if (!proxy || typeof proxy.server !== "string") continue;
+                if (customProxyNameSet.has(proxy.name)) continue;
                 const origServer = proxy.server.trim().replace(/\.+$/, "");
                 if (!origServer) continue;
                 let cur = origServer;

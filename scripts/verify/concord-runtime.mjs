@@ -307,8 +307,9 @@ check("concord-contract: 节点净化、smart 策略组与 DNS 继承运行时�
     assert.equal(out.dns["fake-ip-filter-mode"], "rule");
     const appleIdx = fif.indexOf("RULE-SET,apple-domain,fake-ip");
     assert.notEqual(appleIdx, -1);
+    assert.equal(fif.includes("RULE-SET,ads-domain,real-ip"), false, "ENABLE_DNS_AD_BLOCK=false 时 fake-ip-filter 不应放行 ads-domain");
+    assert.equal(out.dns["nameserver-policy"]["rule-set:ads-domain"], undefined, "ENABLE_DNS_AD_BLOCK=false 时 DNS 层不应拒答广告");
     for (const topRealIp of [
-        "RULE-SET,ads-domain,real-ip",
         "DOMAIN-SUFFIX,home,real-ip",
         "DOMAIN,captive.apple.com,real-ip",
         "DOMAIN-SUFFIX,cmpassport.com,real-ip",
@@ -343,13 +344,17 @@ check("concord-contract: 节点净化、smart 策略组与 DNS 继承运行时�
     assert.equal(out["rule-providers"]["ads-domain"].interval, 86400, "Concord ads-domain 更新间隔应为 86400");
     assert.equal(out["rule-providers"]["tv-domain"].url, `${MRS_DOMAIN_BASE}/tv.mrs`, "Concord tv-domain 应指向本仓聚合 tv.mrs");
     assert.ok(out.rules.includes("RULE-SET,tv-domain,TV"), "Concord rules 应包含聚合 RULE-SET,tv-domain,TV");
+    assert.ok(out.rules.includes("RULE-SET,ads-domain,AdBlock"), "Concord rules 应将广告路由至 AdBlock 组");
 
-    // 默认输出 smart 地区组且不隐藏、不输出空的 policy-priority；直连组保持隐藏
+    // 默认输出 smart 地区组且不隐藏、不输出空的 policy-priority；直连组保持可见（5 档 IP 模式）
     const jpGroup = out["proxy-groups"].find(g => g.name === "日本");
     assert.equal(jpGroup.type, "smart", "Concord 地区组默认应为 smart");
     assert.equal(jpGroup.hidden, undefined, "Concord 地区组不应隐藏");
     assert.equal(jpGroup["policy-priority"], undefined, "SMART_POLICY_PRIORITY 为空时不应输出 policy-priority");
-    assert.equal(out["proxy-groups"].find(g => g.name === "直连").hidden, true, "Concord 直连组应保持隐藏");
+    const directGroup = out["proxy-groups"].find(g => g.name === "直连");
+    assert.equal(directGroup.hidden, undefined, "Concord 直连组应保持可见以支持切换 IP 模式");
+    assert.equal(directGroup.proxies.length, 5, "Concord 直连组应包含 5 档 IP 协议选项");
+    assert.deepEqual(out["proxy-groups"].find(g => g.name === "AdBlock").proxies, ["REJECT", "REJECT-DROP", "PASS"]);
 
     // SMART_POLICY_PRIORITY 非空时在 smart 组生效，url-test 模式不输出
     const patchedPriority = concordJs.replace(
@@ -526,7 +531,7 @@ check("concord-contract: 顶层 ss 指纹、Tailscale/GLOBAL 门控、shadowquic
     assert.equal(byName.get("HK 03")["dialer-proxy"], undefined, "HK 03 -> 代理 -> 香港 -> HK 03 间接自环应断开");
     assert.equal(byName.get("US 01")["dialer-proxy"], undefined, "US 01 -> AI (default-selected: 美国) -> US 01 成环应断开");
     assert.equal(byName.get("US 02")["dialer-proxy"], "日本", "跨地区 US 02 -> 日本 不成环应保留");
-    assert.equal(byName.get("G")["dialer-proxy"], "代理", "G 不在 代理 默认路径（香港）中，不成环应保留");
+    assert.equal(byName.get("G")["dialer-proxy"], undefined, "G -> 代理 -> 智能选择 -> G 潜在成环应保守断开");
     assert.equal(byName.get("SelfStatic")["dialer-proxy"], undefined, "SelfStatic -> 静态 -> SelfStatic 直接自环应断开");
     assert.equal(byName.get("BadRules")["dialer-proxy"], undefined, "RULES 非出站内建名应剔除");
     assert.equal(byName.get("BadGlobal")["dialer-proxy"], undefined, "GLOBAL 应从 dialer-proxy 剔除防整份拒载");
@@ -671,13 +676,13 @@ check("concord-contract: 23 地区、circle/128 与 Qure 图标及边界匹配",
     const patched = concordJs.replace(/const REGION_MIN_NODES = \d+;/, "const REGION_MIN_NODES = 1;");
     const { main } = loadConcord(patched);
     const out = main({ proxies });
-    const regionGroups = out["proxy-groups"].filter(g => g.type === "smart");
+    const regionGroups = out["proxy-groups"].filter(g => g.type === "smart" && g.name !== "智能选择");
     const byRegion = new Map(regionGroups.map(g => [g.name, g.proxies]));
     assert.equal(byRegion.size, 23, "Concord 23 个地区应全部建组");
     assert.deepEqual(regionGroups.map(g => g.name), REGION_ORDER, "Concord 23 个地区组顺序应与规范一致");
     assert.ok(!concordJs.includes("circle-flags"), "clients/Concord/ConcordRule.js 不应引用 circle-flags");
     for (const g of out["proxy-groups"]) {
-        if (g.type === "smart") {
+        if (g.type === "smart" && g.name !== "智能选择") {
             assert.equal(
                 g.icon,
                 `${FLAG_ICON_BASE}/${REGION_ICON_CODES[g.name]}.png`,
@@ -717,10 +722,12 @@ check("concord-contract: 分流结构与 Clash 版一致（组/规则/地区）"
     assert.deepEqual(concordOut.rules, clashOut.rules, "规则序列应与 Clash 版一致");
     assert.equal(concordOut.rules[concordOut.rules.length - 2], "MATCH,兜底", "Concord 倒数第二条规则应为 MATCH,兜底");
     assert.equal(concordOut.rules[concordOut.rules.length - 1], "NETWORK,UDP,REJECT", "Concord 末条规则应为 NETWORK,UDP,REJECT 以封堵非 UDP 节点回退直连");
-    assert.equal(concordOut["proxy-groups"][0].name, "代理", "首个策略组应为 代理");
-    assert.equal(concordOut["proxy-groups"][1].name, "静态", "静态 应紧跟在 代理 之下");
-    assert.deepEqual(concordOut["proxy-groups"][0].proxies, ["香港", "日本", "静态", "直连"]);
-    const staticGroup = concordOut["proxy-groups"][1];
+    assert.equal(concordOut["proxy-groups"][0].name, "GLOBAL", "首个策略组应为 GLOBAL");
+    assert.equal(concordOut["proxy-groups"][1].name, "代理", "代理 应紧跟在 GLOBAL 之下");
+    assert.equal(concordOut["proxy-groups"][2].name, "智能选择", "智能选择 应紧跟在 代理 之下");
+    assert.equal(concordOut["proxy-groups"][3].name, "静态", "静态 应紧跟在 智能选择 之下");
+    assert.deepEqual(concordOut["proxy-groups"][1].proxies, ["香港", "日本", "智能选择", "静态", "直连"]);
+    const staticGroup = concordOut["proxy-groups"][3];
     assert.ok(!staticGroup.proxies.includes("剩余流量：10GB"), "信息节点不进静态组");
     const hk = concordOut["proxy-groups"].find(g => g.name === "香港");
     assert.deepEqual(hk.proxies, ["HK 01", "HK 02"]);
