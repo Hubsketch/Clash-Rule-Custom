@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import vm from "node:vm";
+import { loadClashMain } from "./clash-runtime.mjs";
 import {
     ADS_MRS_URL,
     MRS_DOMAIN_BASE,
@@ -714,8 +715,9 @@ check("concord-contract: 23 地区、circle/128 与 Qure 图标及边界匹配",
     assertRegionFixtures(main, "Concord", "smart");
 });
 
-check("concord-contract: 分流结构（组/规则/地区）与默认倍率权重正则", () => {
+check("concord-contract: 分流结构与 Clash 版一致（组/规则/地区）与默认倍率权重正则", () => {
     const { main } = loadConcord();
+    const { main: clashMain } = loadClashMain();
     const input = {
         proxies: [
             { name: "HK 01", type: "ss", server: "1.1.1.1", port: 443, cipher: "aes-128-gcm", password: "p" },
@@ -726,6 +728,13 @@ check("concord-contract: 分流结构（组/规则/地区）与默认倍率权�
         ]
     };
     const concordOut = main(JSON.parse(JSON.stringify(input)));
+    const clashOut = clashMain(JSON.parse(JSON.stringify(input)));
+    assert.deepEqual(
+        concordOut["proxy-groups"].map(g => g.name),
+        clashOut["proxy-groups"].map(g => g.name),
+        "策略组结构应与 Clash 版一致"
+    );
+    assert.deepEqual(concordOut.rules, clashOut.rules, "规则序列应与 Clash 版一致");
     assert.equal(concordOut.rules[concordOut.rules.length - 2], "MATCH,兜底", "Concord 倒数第二条规则应为 MATCH,兜底");
     assert.equal(concordOut.rules[concordOut.rules.length - 1], "NETWORK,UDP,REJECT", "Concord 末条规则应为 NETWORK,UDP,REJECT 以封堵非 UDP 节点回退直连");
     assert.equal(concordOut["proxy-groups"][0].name, "GLOBAL", "首个策略组应为 GLOBAL");

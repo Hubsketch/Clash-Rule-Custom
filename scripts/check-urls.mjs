@@ -218,7 +218,7 @@ if (fs.existsSync(manifestPath)) {
     }
 }
 
-// 2. 执行 ConcordRule.js 以覆盖模板动态拼接的规则集与 23 地区图标 URL
+// 2. 执行 ClashRule.js 与 ConcordRule.js 以覆盖模板动态拼接的规则集与 23 地区图标 URL
 const regionSeed = [
     "UAE", "AR", "AU", "BD", "BR", "CA", "DE", "FR", "GB", "HK", "ID", "IN",
     "JP", "KR", "MY", "NL", "PH", "SG", "TH", "TR", "TW", "US", "VN"
@@ -242,7 +242,7 @@ function collectStrings(value) {
     }
 }
 
-for (const scriptPath of ["clients/Concord/ConcordRule.js"]) {
+for (const scriptPath of ["clients/Clash/ClashRule.js", "clients/Concord/ConcordRule.js"]) {
     const sandbox = { console: { warn: () => {}, log: () => {} } };
     vm.createContext(sandbox);
     vm.runInContext(readUtf8(scriptPath), sandbox);

@@ -163,7 +163,7 @@ export function runStaticConfigChecks() {
         }
     });
 
-    check("concord-yaml: ConcordRule.yaml 一致性、YAML 锚点、sniffer、policy-priority 与 Concord 合规", () => {
+    check("clash-concord-yaml: ClashRule.yaml 与 ConcordRule.yaml 一致性、override-expr、YAML 锚点、sniffer 与 Concord 合规", () => {
         const allowedTopKeys = new Set([
             "mixed-port",
             "allow-lan",
@@ -197,7 +197,7 @@ export function runStaticConfigChecks() {
         ];
         const builtins = new Set(["DIRECT", "REJECT", "REJECT-DROP", "PASS"]);
 
-        assert.equal(YAML_TARGETS.length, 1, "仅保留 Concord YAML 目标");
+        assert.equal(YAML_TARGETS.length, 2, "应包含 Clash 与 Concord 两个 YAML 目标");
         for (const target of YAML_TARGETS) {
             const disk = readUtf8(target.outputRel);
             const cfg = buildStaticConfigObject(target);
@@ -225,7 +225,15 @@ export function runStaticConfigChecks() {
             assert.ok(provider, `${target.outputRel} 缺少 proxy-providers.All`);
             assert.equal(provider.type, "http");
             assert.equal(provider.url, PLACEHOLDER_SUB_URL);
-            assert.equal(provider.override, undefined, `${target.outputRel} 不应输出 proxy-providers.All.override`);
+            if (target.id === "clash") {
+                assert.equal(provider.override?.["ip-version"], undefined);
+                const overrideExpr = provider.override?.["override-expr"];
+                assert.ok(Array.isArray(overrideExpr) && overrideExpr.length >= 2);
+                assert.ok(overrideExpr.some(e => e.includes(".ip-version")));
+                assert.ok(overrideExpr.some(e => e.includes(".client-fingerprint")));
+            } else if (target.id === "concord") {
+                assert.equal(provider.override, undefined, `${target.outputRel} 不应输出 proxy-providers.All.override`);
+            }
             assert.equal(provider["health-check"]?.enable, true);
 
             const excludeRe = toJsRegex(provider["exclude-filter"]);
@@ -271,7 +279,9 @@ export function runStaticConfigChecks() {
                 assert.equal(g.hidden, undefined, `${target.outputRel} 地区组 ${region} 不应隐藏`);
                 assert.equal(g["include-all"], true);
                 assert.ok(typeof g.filter === "string" && g.filter.length > 0);
-                assert.ok(typeof g["policy-priority"] === "string" && g["policy-priority"].length > 0);
+                if (target.id === "concord") {
+                    assert.ok(typeof g["policy-priority"] === "string" && g["policy-priority"].length > 0);
+                }
             }
 
             const ruleProviders = new Set(Object.keys(cfg["rule-providers"]));
@@ -344,11 +354,13 @@ export function runStaticConfigChecks() {
                 );
             }
 
-            for (const bad of concordForbiddenKeys) {
-                assert.ok(
-                    !new RegExp(`(^|\\s)${escapeRegExp(bad)}\\b`, "m").test(disk),
-                    `${target.outputRel} 不应包含 Concord 禁用项: ${bad}`
-                );
+            if (target.id === "concord") {
+                for (const bad of concordForbiddenKeys) {
+                    assert.ok(
+                        !new RegExp(`(^|\\s)${escapeRegExp(bad)}\\b`, "m").test(disk),
+                        `${target.outputRel} 不应包含 Concord 禁用项: ${bad}`
+                    );
+                }
             }
         }
     });
