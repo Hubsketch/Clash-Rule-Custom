@@ -1,0 +1,14 @@
+{
+  "upstreams": [
+    {
+      "repo": "kanwox/Proxy-Rule",
+      "branch": "main",
+      "baseSha": "3fb0eb40973777b80d66345971dd968c8f1e3bf3"
+    },
+    {
+      "repo": "AIsouler/MyClash",
+      "branch": "main",
+      "baseSha": "96d495892349020dede0d743e95e7c5dfd52babb"
+    }
+  ]
+}
