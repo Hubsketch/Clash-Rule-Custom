@@ -429,26 +429,39 @@ export function runSharedScriptRuntimeChecks({
         const zwHk1 = "H\u200BK 01";
         const zwHk2 = "香\u200B港\uFEFF 02";
         const zwInfo = "剩\u200B余\u2060流量：50GB";
+        const zwOnly = "\u200B\uFEFF";
+        const zwjEmoji = "🇺🇸\u200DUS 01";
         const outZw = main({
             proxies: [
                 { ...okNode, name: zwHk1, server: "1.1.1.1" },
                 { ...okNode, name: zwHk2, server: "1.1.1.2", "dialer-proxy": zwHk1 },
-                { ...okNode, name: zwInfo, server: "1.1.1.3" }
+                { ...okNode, name: zwInfo, server: "1.1.1.3" },
+                { ...okNode, name: "HK 01", server: "1.1.1.4" },
+                { ...okNode, name: zwOnly, server: "1.1.1.5" },
+                { ...okNode, name: zwjEmoji, server: "1.1.1.6" }
             ]
         });
         assert.deepEqual(
             outZw["proxy-groups"].find(g => g.name === "香港").proxies,
-            [zwHk1, zwHk2],
-            `${crossRefLabel} 含零宽字符的香港节点应准确归入 香港 组并保留原名`
+            ["HK 01", "HK 01·1", "香港 02"],
+            `${crossRefLabel} 输出节点名应剥离零宽字符、处理冲突去重并准确归入 香港 组`
         );
         assert.ok(
-            !outZw["proxy-groups"].find(g => g.name === "静态").proxies.includes(zwInfo),
-            `${crossRefLabel} 含零宽字符的信息节点应被 excludeFilter 过滤`
+            !outZw["proxy-groups"].find(g => g.name === "静态").proxies.includes("剩余流量：50GB"),
+            `${crossRefLabel} 含零宽字符的信息节点剥离后仍应被 excludeFilter 过滤`
+        );
+        assert.ok(
+            outZw.proxies.some(p => p.name === zwOnly),
+            `${crossRefLabel} 仅含零宽字符的节点名应保留原名兜底，避免产生空节点名`
+        );
+        assert.ok(
+            outZw.proxies.some(p => p.name === zwjEmoji),
+            `${crossRefLabel} ZWJ(U+200D) 字符应保留以维持 emoji 完整`
         );
         assert.equal(
-            outZw.proxies.find(p => p.name === zwHk2)["dialer-proxy"],
-            zwHk1,
-            `${crossRefLabel} 不改写节点名时 dialer-proxy 引用应保持完整`
+            outZw.proxies.find(p => p.name === "香港 02")["dialer-proxy"],
+            "HK 01",
+            `${crossRefLabel} 剥离零宽字符改名后 dialer-proxy 引用应同步更新`
         );
 
         const fif = outZw.dns["fake-ip-filter"];

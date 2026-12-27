@@ -193,7 +193,7 @@ const isIp = value => {
     return halves.length === 2 ? units <= 7 : units === 8;
 };
 
-// 剔除节点名中用于干扰匹配的零宽/不可见字符，保留 ZWNJ(200C)/ZWJ(200D) 与变体选择符以维持 emoji 完整
+// 剔除节点名中用于干扰匹配的零宽/不可见字符，保留 ZWNJ(200C)/ZWJ(200D) 与变体选择符以维持 emoji 完整（匹配与输出节点名前均适用）
 const INVISIBLE_CHARS_RE =
     /[\u00AD\u180E\u200B\u200E\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u115F\u1160\u3164\uFFA0]/g;
 const toMatchableName = name =>
@@ -1317,8 +1317,12 @@ function main(params, profileName) {
     const proxyRenames = new Map();
 
     params.proxies.forEach(proxy => {
-        let name = proxy.name;
-        const originalName = name;
+        const originalName = proxy.name;
+        const strippedName = toMatchableName(originalName);
+        let name = strippedName.trim() ? strippedName : originalName;
+        if (name !== originalName) {
+            proxy.name = name;
+        }
 
         if (RESERVED_NAMES.has(name) || usedProxyNames.has(name)) {
             const reservedHit = RESERVED_NAMES.has(name);
