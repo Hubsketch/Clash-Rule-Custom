@@ -27,16 +27,16 @@ export function runSharedScriptRuntimeChecks({
         const { main, warnings } = loadMain();
 
         const outNull = main(null);
-        assert.deepEqual(outNull["proxy-groups"].find(g => g.name === "代理").proxies, ["REJECT", "直连"]);
-        assert.deepEqual(outNull["proxy-groups"].find(g => g.name === "静态").proxies, ["REJECT"]);
+        assert.deepEqual(outNull["proxy-groups"].find(g => g.name === "🚀 代理").proxies, ["REJECT", "🎯 直连"]);
+        assert.deepEqual(outNull["proxy-groups"].find(g => g.name === "📦 静态").proxies, ["REJECT"]);
 
         const outSingle = main({
             proxies: [{ ...okNode, name: "Solo HK" }]
         });
         assert.deepEqual(
-            outSingle["proxy-groups"].find(g => g.name === "代理").proxies,
-            ["智能选择", "静态", "直连"],
-            `${label}: 单节点未建地区组时 代理 应包含 ["智能选择", "静态", "直连"]`
+            outSingle["proxy-groups"].find(g => g.name === "🚀 代理").proxies,
+            ["⚡ 智能选择", "📦 静态", "🎯 直连"],
+            `${label}: 单节点未建地区组时 代理 应包含 ["⚡ 智能选择", "📦 静态", "🎯 直连"]`
         );
 
         const outBadDns = main({
@@ -84,7 +84,7 @@ export function runSharedScriptRuntimeChecks({
         const expectedQuic =
             "AND,((DST-PORT,443),(NETWORK,udp),(NOT,((OR,((RULE-SET,cn-domain),(RULE-SET,cn-ip,no-resolve)))))),REJECT-DROP";
         const quicIdx = outQuic.rules.indexOf(expectedQuic);
-        const ytIdx = outQuic.rules.indexOf("RULE-SET,youtube-domain,YouTube");
+        const ytIdx = outQuic.rules.indexOf("RULE-SET,youtube-domain,🎥 YouTube");
         assert.ok(quicIdx !== -1 && quicIdx < ytIdx, `${label} BLOCK_QUIC 规则应排除 cn-domain 与 cn-ip(no-resolve)`);
     });
 
@@ -257,16 +257,16 @@ export function runSharedScriptRuntimeChecks({
                 .map(g => [g.name, g.proxies])
         );
         assert.deepEqual(
-            byRegion.get("德国"),
+            byRegion.get("🇩🇪 德国"),
             ["DE-FRA-01", "Frankfurt (FRA) 03", "德国 FRA 02", "汉堡 01"],
             `${label}: 法兰克福与汉堡节点应归德国`
         );
-        assert.deepEqual(byRegion.get("法国"), ["FRA 01"], `${label}: DE-FRA / 德国 FRA / Frankfurt (FRA) 不应误归法国`);
-        assert.equal(byRegion.get("菲律宾"), undefined, `${label}: US-PHL-01 不应误归菲律宾`);
-        assert.equal(byRegion.get("印度"), undefined, `${label}: US-IND-01 不应误归印度`);
-        assert.ok(byRegion.get("美国").includes("圣荷西 01"), `${label}: 圣荷西 应归美国`);
-        assert.ok(byRegion.get("澳大利亚").includes("布里斯班 01"), `${label}: 布里斯班 应归澳大利亚`);
-        assert.ok(byRegion.get("英国").includes("爱丁堡 01"), `${label}: 爱丁堡 应归英国`);
+        assert.deepEqual(byRegion.get("🇫🇷 法国"), ["FRA 01"], `${label}: DE-FRA / 德国 FRA / Frankfurt (FRA) 不应误归法国`);
+        assert.equal(byRegion.get("🇵🇭 菲律宾"), undefined, `${label}: US-PHL-01 不应误归菲律宾`);
+        assert.equal(byRegion.get("🇮🇳 印度"), undefined, `${label}: US-IND-01 不应误归印度`);
+        assert.ok(byRegion.get("🇺🇸 美国").includes("圣荷西 01"), `${label}: 圣荷西 应归美国`);
+        assert.ok(byRegion.get("🇦🇺 澳大利亚").includes("布里斯班 01"), `${label}: 布里斯班 应归澳大利亚`);
+        assert.ok(byRegion.get("🇬🇧 英国").includes("爱丁堡 01"), `${label}: 爱丁堡 应归英国`);
 
         const { main } = loadMain();
         const outCarried = main({
@@ -342,18 +342,18 @@ export function runSharedScriptRuntimeChecks({
                 { ...okNode, name: "US 02", server: "1.1.1.4" }
             ]
         });
-        const aiWithUs = withUs["proxy-groups"].find(g => g.name === "AI");
-        const appleWithUs = withUs["proxy-groups"].find(g => g.name === "Apple");
-        const msWithUs = withUs["proxy-groups"].find(g => g.name === "Microsoft");
-        const ytWithUs = withUs["proxy-groups"].find(g => g.name === "YouTube");
+        const aiWithUs = withUs["proxy-groups"].find(g => g.name === "🤖 AI");
+        const appleWithUs = withUs["proxy-groups"].find(g => g.name === "🍎 Apple");
+        const msWithUs = withUs["proxy-groups"].find(g => g.name === "🪟 Microsoft");
+        const ytWithUs = withUs["proxy-groups"].find(g => g.name === "🎥 YouTube");
 
-        assert.equal(aiWithUs["default-selected"], "美国", `${crossRefLabel} AI 在存在 美国 组时应默认选中 美国`);
-        assert.equal(appleWithUs["default-selected"], "直连", `${crossRefLabel} Apple 应默认选中 直连`);
-        assert.equal(msWithUs["default-selected"], "直连", `${crossRefLabel} Microsoft 应默认选中 直连`);
+        assert.equal(aiWithUs["default-selected"], "🇺🇸 美国", `${crossRefLabel} AI 在存在 美国 组时应默认选中 美国`);
+        assert.equal(appleWithUs["default-selected"], "🎯 直连", `${crossRefLabel} Apple 应默认选中 直连`);
+        assert.equal(msWithUs["default-selected"], "🎯 直连", `${crossRefLabel} Microsoft 应默认选中 直连`);
         assert.equal(ytWithUs["default-selected"], undefined, `${crossRefLabel} 未配置默认项的策略组不应输出 default-selected`);
-        assert.deepEqual(aiWithUs.proxies.slice(0, 5), ["代理", "直连", "智能选择", "香港", "美国"], `${crossRefLabel} AI 的 proxies 顺序不应被改变`);
-        assert.deepEqual(appleWithUs.proxies.slice(0, 2), ["代理", "直连"], `${crossRefLabel} Apple 的 proxies 顺序不应被改变`);
-        assert.deepEqual(msWithUs.proxies.slice(0, 2), ["代理", "直连"], `${crossRefLabel} Microsoft 的 proxies 顺序不应被改变`);
+        assert.deepEqual(aiWithUs.proxies.slice(0, 5), ["🚀 代理", "🎯 直连", "⚡ 智能选择", "🇭🇰 香港", "🇺🇸 美国"], `${crossRefLabel} AI 的 proxies 顺序不应被改变`);
+        assert.deepEqual(appleWithUs.proxies.slice(0, 2), ["🚀 代理", "🎯 直连"], `${crossRefLabel} Apple 的 proxies 顺序不应被改变`);
+        assert.deepEqual(msWithUs.proxies.slice(0, 2), ["🚀 代理", "🎯 直连"], `${crossRefLabel} Microsoft 的 proxies 顺序不应被改变`);
 
         const withoutUs = main({
             proxies: [
@@ -361,10 +361,10 @@ export function runSharedScriptRuntimeChecks({
                 { ...okNode, name: "HK 02", server: "1.1.1.2" }
             ]
         });
-        const aiNoUs = withoutUs["proxy-groups"].find(g => g.name === "AI");
+        const aiNoUs = withoutUs["proxy-groups"].find(g => g.name === "🤖 AI");
         assert.equal(aiNoUs["default-selected"], undefined, `${crossRefLabel} 缺少 美国 组时 AI 不应输出悬空的 default-selected`);
-        assert.equal(withoutUs["proxy-groups"].find(g => g.name === "Apple")["default-selected"], "直连");
-        assert.equal(withoutUs["proxy-groups"].find(g => g.name === "Microsoft")["default-selected"], "直连");
+        assert.equal(withoutUs["proxy-groups"].find(g => g.name === "🍎 Apple")["default-selected"], "🎯 直连");
+        assert.equal(withoutUs["proxy-groups"].find(g => g.name === "🪟 Microsoft")["default-selected"], "🎯 直连");
     });
 
     check(`${label}-shared: tcp-concurrent 默认开启，订阅关闭 IPv6 时不注入 ip-version 且过滤占位死节点`, () => {
@@ -384,8 +384,8 @@ export function runSharedScriptRuntimeChecks({
         const byNameDnsV4 = new Map(outDnsV4.proxies.map(p => [p.name, p]));
         assert.equal(byNameDnsV4.get("HK 01")["ip-version"], undefined, `${crossRefLabel} dns.ipv6=false 时不应注入 ip-version`);
         assert.equal(byNameDnsV4.get("HK 02")["ip-version"], "ipv4", `${crossRefLabel} 节点已显式设置的 ip-version 应保留`);
-        const staticProxies = outDnsV4["proxy-groups"].find(g => g.name === "静态").proxies;
-        const hkProxies = outDnsV4["proxy-groups"].find(g => g.name === "香港").proxies;
+        const staticProxies = outDnsV4["proxy-groups"].find(g => g.name === "📦 静态").proxies;
+        const hkProxies = outDnsV4["proxy-groups"].find(g => g.name === "🇭🇰 香港").proxies;
         assert.ok(!staticProxies.includes("HK 03 [Premium]") && !staticProxies.includes("HK 04 [Dummy]"), `${crossRefLabel} 占位死节点不应进入静态组`);
         assert.deepEqual(hkProxies, ["HK 01", "HK 02"], `${crossRefLabel} 占位死节点不应进入地区组`);
 
@@ -442,12 +442,12 @@ export function runSharedScriptRuntimeChecks({
             ]
         });
         assert.deepEqual(
-            outZw["proxy-groups"].find(g => g.name === "香港").proxies,
+            outZw["proxy-groups"].find(g => g.name === "🇭🇰 香港").proxies,
             ["HK 01", "HK 01·1", "香港 02"],
             `${crossRefLabel} 输出节点名应剥离零宽字符、处理冲突去重并准确归入 香港 组`
         );
         assert.ok(
-            !outZw["proxy-groups"].find(g => g.name === "静态").proxies.includes("剩余流量：50GB"),
+            !outZw["proxy-groups"].find(g => g.name === "📦 静态").proxies.includes("剩余流量：50GB"),
             `${crossRefLabel} 含零宽字符的信息节点剥离后仍应被 excludeFilter 过滤`
         );
         assert.ok(
@@ -512,7 +512,7 @@ export function runSharedScriptRuntimeChecks({
         });
         assert.deepEqual(
             outPolicy.dns.nameserver,
-            ["https://1.1.1.1/dns-query#代理", "https://8.8.8.8/dns-query#代理"],
+            ["https://1.1.1.1/dns-query#🚀 代理", "https://8.8.8.8/dns-query#🚀 代理"],
             `${crossRefLabel} 全局防泄漏 nameserver 应保持锁定`
         );
         assert.deepEqual(
@@ -569,17 +569,17 @@ export function runSharedScriptRuntimeChecks({
         const msCnIdx = nspKeys.indexOf("rule-set:microsoft-cn-domain");
         const cnIdx = nspKeys.indexOf("rule-set:cn-domain");
         for (const [rs, group] of [
-            ["youtube-domain", "YouTube"],
-            ["twitter-domain", "X"],
-            ["tiktok-domain", "TikTok"],
-            ["telegram-domain", "Telegram"],
-            ["spotify-domain", "Spotify"],
-            ["ai-domain", "AI"],
-            ["github-domain", "GitHub"],
-            ["steam-domain", "Steam"],
-            ["paypal-domain", "PayPal"],
-            ["tv-domain", "TV"],
-            ["google-domain", "Google"]
+            ["youtube-domain", "🎥 YouTube"],
+            ["twitter-domain", "🐦 X"],
+            ["tiktok-domain", "🎬 TikTok"],
+            ["telegram-domain", "📨 Telegram"],
+            ["spotify-domain", "🎵 Spotify"],
+            ["ai-domain", "🤖 AI"],
+            ["github-domain", "🐙 GitHub"],
+            ["steam-domain", "🎮 Steam"],
+            ["paypal-domain", "💳 PayPal"],
+            ["tv-domain", "📺 TV"],
+            ["google-domain", "🔍 Google"]
         ]) {
             const key = `rule-set:${rs}`;
             const idx = nspKeys.indexOf(key);
@@ -591,7 +591,7 @@ export function runSharedScriptRuntimeChecks({
         }
         assert.equal(nsp["rule-set:apple-domain"], undefined, `${crossRefLabel} Apple 默认直连，不应绑定海外分组 DoH`);
         assert.equal(nsp["rule-set:microsoft-domain"], undefined, `${crossRefLabel} Microsoft 默认直连，不应绑定海外分组 DoH`);
-        assert.equal(outGroupDns["proxy-groups"].find(g => g.name === "智能选择").hidden, true, `${crossRefLabel} 智能选择组应隐藏`);
+        assert.equal(outGroupDns["proxy-groups"].find(g => g.name === "⚡ 智能选择").hidden, true, `${crossRefLabel} 智能选择组应隐藏`);
         assert.equal(outGroupDns["proxy-groups"].some(g => ["低倍率", "高倍率", "家宽"].includes(g.name)), false, `${crossRefLabel} 不应生成倍率/家宽组`);
 
         const outGroupDnsOff = loadMain(patchConst("ENABLE_GROUP_DNS_POLICY", "true", "false")).main({
@@ -611,11 +611,11 @@ export function runSharedScriptRuntimeChecks({
             ]
         });
         const landing = outChain.proxies.find(p => p.name === "落地 VPS");
-        assert.equal(landing["dialer-proxy"], "链式中转");
+        assert.equal(landing["dialer-proxy"], "🔀 链式中转");
         assert.equal(landing.server, "alias.home.example", "自定义节点不应参与 hosts 展开");
-        assert.deepEqual(outChain["proxy-groups"].find(g => g.name === "链式落地").proxies, ["落地 VPS"]);
-        const relayGroup = outChain["proxy-groups"].find(g => g.name === "链式中转");
-        assert.ok(relayGroup && !relayGroup.proxies.includes("链式落地") && !relayGroup.proxies.includes("落地 VPS"), "链式中转不得包含落地组或自建节点");
+        assert.deepEqual(outChain["proxy-groups"].find(g => g.name === "🔗 链式落地").proxies, ["落地 VPS"]);
+        const relayGroup = outChain["proxy-groups"].find(g => g.name === "🔀 链式中转");
+        assert.ok(relayGroup && !relayGroup.proxies.includes("🔗 链式落地") && !relayGroup.proxies.includes("落地 VPS"), "链式中转不得包含落地组或自建节点");
         assertScriptCrossReferences(outChain, crossRefLabel, extraBuiltins);
     });
 }

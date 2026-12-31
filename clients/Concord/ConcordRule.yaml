@@ -104,8 +104,8 @@ dns:
     - https://223.5.5.5/dns-query
     - https://1.12.12.12/dns-query
   nameserver:
-    - 'https://1.1.1.1/dns-query#代理'
-    - 'https://8.8.8.8/dns-query#代理'
+    - 'https://1.1.1.1/dns-query#🚀 代理'
+    - 'https://8.8.8.8/dns-query#🚀 代理'
   direct-nameserver:
     - 223.5.5.5
     - 119.29.29.29
@@ -162,38 +162,38 @@ dns:
       - https://223.5.5.5/dns-query
       - https://1.12.12.12/dns-query
     'rule-set:youtube-domain':
-      - 'https://1.1.1.1/dns-query#YouTube'
-      - 'https://8.8.8.8/dns-query#YouTube'
+      - 'https://1.1.1.1/dns-query#🎥 YouTube'
+      - 'https://8.8.8.8/dns-query#🎥 YouTube'
     'rule-set:twitter-domain':
-      - 'https://1.1.1.1/dns-query#X'
-      - 'https://8.8.8.8/dns-query#X'
+      - 'https://1.1.1.1/dns-query#🐦 X'
+      - 'https://8.8.8.8/dns-query#🐦 X'
     'rule-set:tiktok-domain':
-      - 'https://1.1.1.1/dns-query#TikTok'
-      - 'https://8.8.8.8/dns-query#TikTok'
+      - 'https://1.1.1.1/dns-query#🎬 TikTok'
+      - 'https://8.8.8.8/dns-query#🎬 TikTok'
     'rule-set:telegram-domain':
-      - 'https://1.1.1.1/dns-query#Telegram'
-      - 'https://8.8.8.8/dns-query#Telegram'
+      - 'https://1.1.1.1/dns-query#📨 Telegram'
+      - 'https://8.8.8.8/dns-query#📨 Telegram'
     'rule-set:spotify-domain':
-      - 'https://1.1.1.1/dns-query#Spotify'
-      - 'https://8.8.8.8/dns-query#Spotify'
+      - 'https://1.1.1.1/dns-query#🎵 Spotify'
+      - 'https://8.8.8.8/dns-query#🎵 Spotify'
     'rule-set:ai-domain':
-      - 'https://1.1.1.1/dns-query#AI'
-      - 'https://8.8.8.8/dns-query#AI'
+      - 'https://1.1.1.1/dns-query#🤖 AI'
+      - 'https://8.8.8.8/dns-query#🤖 AI'
     'rule-set:github-domain':
-      - 'https://1.1.1.1/dns-query#GitHub'
-      - 'https://8.8.8.8/dns-query#GitHub'
+      - 'https://1.1.1.1/dns-query#🐙 GitHub'
+      - 'https://8.8.8.8/dns-query#🐙 GitHub'
     'rule-set:steam-domain':
-      - 'https://1.1.1.1/dns-query#Steam'
-      - 'https://8.8.8.8/dns-query#Steam'
+      - 'https://1.1.1.1/dns-query#🎮 Steam'
+      - 'https://8.8.8.8/dns-query#🎮 Steam'
     'rule-set:paypal-domain':
-      - 'https://1.1.1.1/dns-query#PayPal'
-      - 'https://8.8.8.8/dns-query#PayPal'
+      - 'https://1.1.1.1/dns-query#💳 PayPal'
+      - 'https://8.8.8.8/dns-query#💳 PayPal'
     'rule-set:tv-domain':
-      - 'https://1.1.1.1/dns-query#TV'
-      - 'https://8.8.8.8/dns-query#TV'
+      - 'https://1.1.1.1/dns-query#📺 TV'
+      - 'https://8.8.8.8/dns-query#📺 TV'
     'rule-set:google-domain':
-      - 'https://1.1.1.1/dns-query#Google'
-      - 'https://8.8.8.8/dns-query#Google'
+      - 'https://1.1.1.1/dns-query#🔍 Google'
+      - 'https://8.8.8.8/dns-query#🔍 Google'
     'rule-set:cn-domain':
       - https://223.5.5.5/dns-query
       - https://1.12.12.12/dns-query
@@ -233,13 +233,13 @@ proxy-groups:
   - name: GLOBAL
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Global.png'
-    proxies: [代理, 智能选择, 静态, AI, Apple, GitHub, Google, Microsoft, PayPal, Spotify, Steam, Telegram, TikTok, TV, X, YouTube, 香港, 日本, 新加坡, 台湾, 美国, 兜底, 直连]
-  - name: 代理
+    proxies: [🚀 代理, ⚡ 智能选择, 📦 静态, 🤖 AI, 🍎 Apple, 🐙 GitHub, 🔍 Google, 🪟 Microsoft, 💳 PayPal, 🎵 Spotify, 🎮 Steam, 📨 Telegram, 🎬 TikTok, 📺 TV, 🐦 X, 🎥 YouTube, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国, 🐟 兜底, 🎯 直连]
+  - name: 🚀 代理
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Proxy.png'
-    proxies: [香港, 日本, 新加坡, 台湾, 美国, 智能选择, 静态, 直连]
+    proxies: [🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国, ⚡ 智能选择, 📦 静态, 🎯 直连]
     empty-fallback: REJECT
-  - name: 智能选择
+  - name: ⚡ 智能选择
     type: smart
     hidden: true
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Auto.png'
@@ -254,116 +254,116 @@ proxy-groups:
     max-failed-times: 5
     expected-status: 204
     policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
-  - name: 静态
+  - name: 📦 静态
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Static.png'
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     empty-fallback: REJECT
-  - name: 直连
+  - name: 🎯 直连
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Direct.png'
     url: https://captive.apple.com
     proxies: ['🇨🇳 直连 | 双栈', '🇨🇳 直连 | IPv4优先', '🇨🇳 直连 | IPv6优先', '🇨🇳 直连 | 仅IPv4', '🇨🇳 直连 | 仅IPv6']
-  - name: AdBlock
+  - name: 🚫 AdBlock
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Advertising.png'
     proxies: [REJECT, REJECT-DROP, PASS]
-  - name: AI
+  - name: 🤖 AI
     type: select
-    default-selected: 美国
+    default-selected: 🇺🇸 美国
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/ChatGPT.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: &core_region_exclude '(?i)((香港|九龙|九龍|荃湾|荃灣|🇭🇰|(^|[^A-Za-z])HKG?([^A-Za-z]|$)|Hong[ -]?Kong|Kowloon|Tsuen[ -]?Wan)|(日本|东京|東京|大阪|名古屋|福冈|福岡|札幌|京都|冲绳|沖繩|埼玉|千叶|千葉|🇯🇵|(^|[^A-Za-z])JPN?([^A-Za-z]|$)|Japan|Tokyo|Osaka|Narita|Haneda|Kyoto|Fukuoka|Nagoya|Sapporo|Okinawa)|(新加坡|狮城|獅城|🇸🇬|(^|[^A-Za-z])SGP?([^A-Za-z]|$)|Singapore)|(台湾|台灣|臺灣|台北|臺北|新北|桃园|桃園|台中|臺中|台南|臺南|高雄|新竹|🇹🇼|(^|[^A-Za-z])TWN?([^A-Za-z]|$)|Taiwan|Taipei|Kaohsiung|Taichung|Hsinchu|Taoyuan|Tainan)|(美国|美國|美西|美东|美東|加州|达拉斯|達拉斯|芝加哥|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖何塞|圣荷西|聖荷西|旧金山|舊金山|硅谷|矽谷|圣克拉拉|聖克拉拉|西雅图|西雅圖|纽约|紐約|波特兰|波特蘭|俄勒冈|俄勒岡|弗吉尼亚|弗吉尼亞|维吉尼亚|維吉尼亞|阿什本|迈阿密|邁阿密|亚特兰大|亞特蘭大|凤凰城|鳳凰城|休斯顿|休斯頓|丹佛|纽瓦克|紐瓦克|华盛顿|華盛頓|波士顿|波士頓|🇺🇸|(^|[^A-Za-z])(USA?|SFO|LAX|SJC|NYC)([^A-Za-z]|$)|United[ -]?States|California|Los[ -]?Angeles|San[ -]?Jose|San[ -]?Francisco|Silicon[ -]?Valley|Santa[ -]?Clara|New[ -]?York|Seattle|Dallas|Chicago|Fremont|Phoenix|Denver|Atlanta|Miami|Las[ -]?Vegas|Portland|Oregon|Ashburn|Virginia|Houston|Newark|Washington|Boston))'
-  - name: Apple
+  - name: 🍎 Apple
     type: select
-    default-selected: 直连
+    default-selected: 🎯 直连
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Apple.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: GitHub
+  - name: 🐙 GitHub
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/GitHub.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: Google
+  - name: 🔍 Google
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Google_Search.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: Microsoft
+  - name: 🪟 Microsoft
     type: select
-    default-selected: 直连
+    default-selected: 🎯 直连
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Microsoft.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: PayPal
+  - name: 💳 PayPal
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/PayPal.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: Spotify
+  - name: 🎵 Spotify
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Spotify.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: Steam
+  - name: 🎮 Steam
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Steam.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: Telegram
+  - name: 📨 Telegram
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Telegram_X.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: TikTok
+  - name: 🎬 TikTok
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/TikTok_1.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: TV
+  - name: 📺 TV
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Netflix.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: X
+  - name: 🐦 X
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/X.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: YouTube
+  - name: 🎥 YouTube
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/YouTube.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
-  - name: 香港
+  - name: 🇭🇰 香港
     type: smart
     icon: 'https://cdn.jsdmirror.com/gh/open-assets-hub/country-flag-collection@645795fc97c0e90b57fd2796653b79428e2a5cec/circle/128/hk.png'
     include-all: true
@@ -378,7 +378,7 @@ proxy-groups:
     max-failed-times: 5
     expected-status: 204
     policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
-  - name: 日本
+  - name: 🇯🇵 日本
     type: smart
     icon: 'https://cdn.jsdmirror.com/gh/open-assets-hub/country-flag-collection@645795fc97c0e90b57fd2796653b79428e2a5cec/circle/128/jp.png'
     include-all: true
@@ -393,7 +393,7 @@ proxy-groups:
     max-failed-times: 5
     expected-status: 204
     policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
-  - name: 新加坡
+  - name: 🇸🇬 新加坡
     type: smart
     icon: 'https://cdn.jsdmirror.com/gh/open-assets-hub/country-flag-collection@645795fc97c0e90b57fd2796653b79428e2a5cec/circle/128/sg.png'
     include-all: true
@@ -408,7 +408,7 @@ proxy-groups:
     max-failed-times: 5
     expected-status: 204
     policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
-  - name: 台湾
+  - name: 🇹🇼 台湾
     type: smart
     icon: 'https://cdn.jsdmirror.com/gh/open-assets-hub/country-flag-collection@645795fc97c0e90b57fd2796653b79428e2a5cec/circle/128/tw.png'
     include-all: true
@@ -423,7 +423,7 @@ proxy-groups:
     max-failed-times: 5
     expected-status: 204
     policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
-  - name: 美国
+  - name: 🇺🇸 美国
     type: smart
     icon: 'https://cdn.jsdmirror.com/gh/open-assets-hub/country-flag-collection@645795fc97c0e90b57fd2796653b79428e2a5cec/circle/128/us.png'
     include-all: true
@@ -438,10 +438,10 @@ proxy-groups:
     max-failed-times: 5
     expected-status: 204
     policy-priority: '(?i)(^|[^0-9.])(0\.[0-9]+\s*[x×倍]|[x×]0\.[0-9]+)([^a-z0-9]|$)|低倍(?:率)?:1.2;(?i)(^|[^0-9.])([x×]([3-9]|[1-9][0-9]+)|([3-9]|[1-9][0-9]+)\s*[x×倍])([^a-z0-9]|$)|高倍(?:率)?:0.5'
-  - name: 兜底
+  - name: 🐟 兜底
     type: select
     icon: 'https://cdn.jsdmirror.com/gh/Koolson/Qure@4ec0bc969be9b0c12356f483a069cf02f9806c23/IconSet/Color/Final.png'
-    proxies: [代理, 直连, 智能选择, 香港, 日本, 新加坡, 台湾, 美国]
+    proxies: [🚀 代理, 🎯 直连, ⚡ 智能选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇹🇼 台湾, 🇺🇸 美国]
     include-all: true
     exclude-type: 'direct|reject|rematch|dns'
     exclude-filter: *core_region_exclude
@@ -629,28 +629,28 @@ rules:
   - 'DOMAIN-SUFFIX,msftncsi.com,DIRECT'
   - 'DOMAIN,lancache.steamcontent.com,DIRECT'
   - 'RULE-SET,private-ip,DIRECT,no-resolve'
-  - 'RULE-SET,ads-domain,AdBlock'
-  - 'RULE-SET,synology-domain,直连'
-  - 'RULE-SET,games-download-cn-domain,直连'
-  - 'RULE-SET,apple-cn-domain,直连'
-  - 'RULE-SET,microsoft-cn-domain,直连'
+  - 'RULE-SET,ads-domain,🚫 AdBlock'
+  - 'RULE-SET,synology-domain,🎯 直连'
+  - 'RULE-SET,games-download-cn-domain,🎯 直连'
+  - 'RULE-SET,apple-cn-domain,🎯 直连'
+  - 'RULE-SET,microsoft-cn-domain,🎯 直连'
   - 'AND,((DST-PORT,123),(NETWORK,udp)),DIRECT'
-  - 'RULE-SET,youtube-domain,YouTube'
-  - 'RULE-SET,twitter-domain,X'
-  - 'RULE-SET,tiktok-domain,TikTok'
-  - 'RULE-SET,telegram-domain,Telegram'
-  - 'RULE-SET,telegram-ip,Telegram,no-resolve'
-  - 'RULE-SET,spotify-domain,Spotify'
-  - 'RULE-SET,ai-domain,AI'
-  - 'RULE-SET,github-domain,GitHub'
-  - 'RULE-SET,steam-domain,Steam'
-  - 'RULE-SET,paypal-domain,PayPal'
-  - 'RULE-SET,tv-domain,TV'
-  - 'RULE-SET,google-domain,Google'
-  - 'RULE-SET,apple-domain,Apple'
-  - 'RULE-SET,microsoft-domain,Microsoft'
-  - 'RULE-SET,proxy-domain,代理'
-  - 'RULE-SET,cn-domain,直连'
-  - 'RULE-SET,cn-ip,直连'
-  - 'MATCH,兜底'
+  - 'RULE-SET,youtube-domain,🎥 YouTube'
+  - 'RULE-SET,twitter-domain,🐦 X'
+  - 'RULE-SET,tiktok-domain,🎬 TikTok'
+  - 'RULE-SET,telegram-domain,📨 Telegram'
+  - 'RULE-SET,telegram-ip,📨 Telegram,no-resolve'
+  - 'RULE-SET,spotify-domain,🎵 Spotify'
+  - 'RULE-SET,ai-domain,🤖 AI'
+  - 'RULE-SET,github-domain,🐙 GitHub'
+  - 'RULE-SET,steam-domain,🎮 Steam'
+  - 'RULE-SET,paypal-domain,💳 PayPal'
+  - 'RULE-SET,tv-domain,📺 TV'
+  - 'RULE-SET,google-domain,🔍 Google'
+  - 'RULE-SET,apple-domain,🍎 Apple'
+  - 'RULE-SET,microsoft-domain,🪟 Microsoft'
+  - 'RULE-SET,proxy-domain,🚀 代理'
+  - 'RULE-SET,cn-domain,🎯 直连'
+  - 'RULE-SET,cn-ip,🎯 直连'
+  - 'MATCH,🐟 兜底'
   - 'NETWORK,UDP,REJECT'

@@ -264,11 +264,11 @@ export function runStaticConfigChecks() {
             assertNoPolicyGroupCycle(groupEdges, target.outputRel);
 
             assert.equal(cfg["proxy-groups"][0].name, "GLOBAL");
-            assert.equal(cfg["proxy-groups"][1].name, "代理");
-            assert.equal(cfg["proxy-groups"][2].name, "智能选择");
+            assert.equal(cfg["proxy-groups"][1].name, "🚀 代理");
+            assert.equal(cfg["proxy-groups"][2].name, "⚡ 智能选择");
             assert.equal(cfg["proxy-groups"][2].hidden, true);
-            assert.equal(cfg["proxy-groups"][3].name, "静态");
-            const directGroup = cfg["proxy-groups"].find(g => g.name === "直连");
+            assert.equal(cfg["proxy-groups"][3].name, "📦 静态");
+            const directGroup = cfg["proxy-groups"].find(g => g.name === "🎯 直连");
             assert.equal(directGroup?.url, "https://captive.apple.com");
             assert.equal(directGroup?.proxies?.length, 5);
 
@@ -290,21 +290,21 @@ export function runStaticConfigChecks() {
             assert.equal(cfg["rule-providers"]["ads-domain"].interval, 86400);
 
             for (const [cnRule, mainRule] of [
-                ["RULE-SET,games-download-cn-domain,直连", "RULE-SET,steam-domain,Steam"],
-                ["RULE-SET,apple-cn-domain,直连", "RULE-SET,apple-domain,Apple"],
-                ["RULE-SET,microsoft-cn-domain,直连", "RULE-SET,microsoft-domain,Microsoft"]
+                ["RULE-SET,games-download-cn-domain,🎯 直连", "RULE-SET,steam-domain,🎮 Steam"],
+                ["RULE-SET,apple-cn-domain,🎯 直连", "RULE-SET,apple-domain,🍎 Apple"],
+                ["RULE-SET,microsoft-cn-domain,🎯 直连", "RULE-SET,microsoft-domain,🪟 Microsoft"]
             ]) {
                 const cnIdx = cfg.rules.indexOf(cnRule);
                 const mainIdx = cfg.rules.indexOf(mainRule);
                 assert.ok(cnIdx !== -1 && mainIdx !== -1 && cnIdx < mainIdx);
             }
 
-            const appleGroup = cfg["proxy-groups"].find(g => g.name === "Apple");
-            const msGroup = cfg["proxy-groups"].find(g => g.name === "Microsoft");
-            assert.equal(appleGroup?.["default-selected"], "直连");
-            assert.equal(msGroup?.["default-selected"], "直连");
+            const appleGroup = cfg["proxy-groups"].find(g => g.name === "🍎 Apple");
+            const msGroup = cfg["proxy-groups"].find(g => g.name === "🪟 Microsoft");
+            assert.equal(appleGroup?.["default-selected"], "🎯 直连");
+            assert.equal(msGroup?.["default-selected"], "🎯 直连");
 
-            assert.equal(cfg.rules[cfg.rules.length - 2], "MATCH,兜底");
+            assert.equal(cfg.rules[cfg.rules.length - 2], "MATCH,🐟 兜底");
             assert.equal(cfg.rules[cfg.rules.length - 1], "NETWORK,UDP,REJECT");
 
             for (const rule of cfg.rules) {

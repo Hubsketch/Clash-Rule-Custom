@@ -85,7 +85,7 @@ https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/Clash
 | `ENABLE_GROUP_DNS_POLICY` | `true` | 是否将非直连默认业务组（不含默认直连的 `Apple` / `Microsoft`）域名 DNS 绑定至同名分组 DoH 出口 |
 | `ENABLE_GLOBAL_SMART` | `true` | 是否生成隐藏顶部标签栏的全局自动优选组 `智能选择`（可在 `GLOBAL` / `代理` / 业务组中选中） |
 | `ENABLE_CHAIN_PROXY` | `false` | 是否将 `CUSTOM_PROXIES` 作为 `链式落地` 经 `链式中转` 出站 |
-| `DIALER_PROXY_NAME` | `"链式中转"` | 链式代理开启时 `CUSTOM_PROXIES` 的 `dialer-proxy` 目标 |
+| `DIALER_PROXY_NAME` | `"🔀 链式中转"` | 链式代理开启时 `CUSTOM_PROXIES` 的 `dialer-proxy` 目标 |
 | `CUSTOM_PROXIES` | `[]` | 自定义节点列表（留空不建自定义节点组；启用链式代理时必填） |
 | `DNS_LISTEN` | `"127.0.0.1:1053"` | 本地 DNS 监听地址 |
 
@@ -98,8 +98,8 @@ https://raw.githubusercontent.com/Hubsketch/Clash-Rule-Custom/main/clients/Clash
 // 2. params.dns["nameserver-policy"]（置于 mergeOrderedPolicy 尾段）
 "+.example-cn-site.com": [...CN_DNS_DOH],
 
-// 3. params.rules（置于 RULE-SET,cn-domain,直连 附近）
-"DOMAIN-SUFFIX,example-cn-site.com,直连",
+// 3. params.rules（置于 RULE-SET,cn-domain,🎯 直连 附近）
+"DOMAIN-SUFFIX,example-cn-site.com,🎯 直连",
 ```
 
 </details>

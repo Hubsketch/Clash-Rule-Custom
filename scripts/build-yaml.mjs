@@ -14,7 +14,7 @@ import vm from "node:vm";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-export const CORE_REGIONS = ["香港", "日本", "新加坡", "台湾", "美国"];
+export const CORE_REGIONS = ["🇭🇰 香港", "🇯🇵 日本", "🇸🇬 新加坡", "🇹🇼 台湾", "🇺🇸 美国"];
 const CORE_REGION_SET = new Set(CORE_REGIONS);
 export const PLACEHOLDER_SUB_URL = "订阅链接填写处";
 
@@ -327,7 +327,7 @@ export function buildStaticConfigObject(target) {
     };
 
     const proxyGroups = out["proxy-groups"].map(group => {
-        if (group.name === "GLOBAL" || group.name === "直连" || group.name === "AdBlock") {
+        if (group.name === "GLOBAL" || group.name === "🎯 直连" || group.name === "🚫 AdBlock") {
             return {
                 name: group.name,
                 type: group.type,
@@ -337,7 +337,7 @@ export function buildStaticConfigObject(target) {
             };
         }
 
-        if (group.name === "代理") {
+        if (group.name === "🚀 代理") {
             return {
                 name: group.name,
                 type: group.type,
@@ -347,11 +347,11 @@ export function buildStaticConfigObject(target) {
             };
         }
 
-        if (group.name === "智能选择") {
+        if (group.name === "⚡ 智能选择") {
             return buildAutoGroup(group);
         }
 
-        if (group.name === "静态") {
+        if (group.name === "📦 静态") {
             return {
                 name: group.name,
                 type: group.type,

@@ -21,7 +21,7 @@ const ENABLE_DNS_AD_BLOCK = false;    // 是否在 DNS 层通过 rcode://name_er
 const ENABLE_GROUP_DNS_POLICY = true; // 是否将非直连默认业务组的域名 DNS 绑定至同名分组出口
 const ENABLE_GLOBAL_SMART = true;     // 是否生成包含全部有效节点的全局自动优选组「智能选择」
 const ENABLE_CHAIN_PROXY = false;     // 是否启用链式代理（CUSTOM_PROXIES 作为「链式落地」，经「链式中转」出站）
-const DIALER_PROXY_NAME = "链式中转";  // 链式代理开启时 CUSTOM_PROXIES 的 dialer-proxy 目标
+const DIALER_PROXY_NAME = "🔀 链式中转";  // 链式代理开启时 CUSTOM_PROXIES 的 dialer-proxy 目标
 const CUSTOM_PROXIES = [];            // 自定义节点列表（留空不建自定义节点组；启用链式代理时必填）
 const DNS_LISTEN = "127.0.0.1:1053";  // 本地 DNS 监听地址（回环非特权端口，供 params.dns.listen 与自指上游检测共用）
 
@@ -255,111 +255,111 @@ function main(params, profileName) {
     // 地区匹配表：regex（不区分大小写）、codeRegex（区分大小写）、codeExclude（排除词）
     const regions = [
         {
-            name: "香港",
+            name: "🇭🇰 香港",
             regex: "(?i)(香港|九龙|九龍|荃湾|荃灣|🇭🇰|(^|[^A-Za-z])HKG?([^A-Za-z]|$)|Hong[ -]?Kong|Kowloon|Tsuen[ -]?Wan)",
             icon: flagIcon("hk")
         },
         {
-            name: "日本",
+            name: "🇯🇵 日本",
             regex: "(?i)(日本|东京|東京|大阪|名古屋|福冈|福岡|札幌|京都|冲绳|沖繩|埼玉|千叶|千葉|🇯🇵|(^|[^A-Za-z])JPN?([^A-Za-z]|$)|Japan|Tokyo|Osaka|Narita|Haneda|Kyoto|Fukuoka|Nagoya|Sapporo|Okinawa)",
             icon: flagIcon("jp")
         },
         {
-            name: "新加坡",
+            name: "🇸🇬 新加坡",
             regex: "(?i)(新加坡|狮城|獅城|🇸🇬|(^|[^A-Za-z])SGP?([^A-Za-z]|$)|Singapore)",
             icon: flagIcon("sg")
         },
         {
-            name: "台湾",
+            name: "🇹🇼 台湾",
             regex: "(?i)(台湾|台灣|臺灣|台北|臺北|新北|桃园|桃園|台中|臺中|台南|臺南|高雄|新竹|🇹🇼|(^|[^A-Za-z])TWN?([^A-Za-z]|$)|Taiwan|Taipei|Kaohsiung|Taichung|Hsinchu|Taoyuan|Tainan)",
             icon: flagIcon("tw")
         },
         {
-            name: "美国",
+            name: "🇺🇸 美国",
             regex: "(?i)(美国|美國|美西|美东|美東|加州|达拉斯|達拉斯|芝加哥|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖何塞|圣荷西|聖荷西|旧金山|舊金山|硅谷|矽谷|圣克拉拉|聖克拉拉|西雅图|西雅圖|纽约|紐約|波特兰|波特蘭|俄勒冈|俄勒岡|弗吉尼亚|弗吉尼亞|维吉尼亚|維吉尼亞|阿什本|迈阿密|邁阿密|亚特兰大|亞特蘭大|凤凰城|鳳凰城|休斯顿|休斯頓|丹佛|纽瓦克|紐瓦克|华盛顿|華盛頓|波士顿|波士頓|🇺🇸|(^|[^A-Za-z])(USA?|SFO|LAX|SJC|NYC)([^A-Za-z]|$)|United[ -]?States|California|Los[ -]?Angeles|San[ -]?Jose|San[ -]?Francisco|Silicon[ -]?Valley|Santa[ -]?Clara|New[ -]?York|Seattle|Dallas|Chicago|Fremont|Phoenix|Denver|Atlanta|Miami|Las[ -]?Vegas|Portland|Oregon|Ashburn|Virginia|Houston|Newark|Washington|Boston)",
             icon: flagIcon("us")
         },
         {
-            name: "韩国",
+            name: "🇰🇷 韩国",
             regex: "(?i)(韩国|韓國|南韩|南韓|首尔|首爾|釜山|仁川|春川|🇰🇷|(^|[^A-Za-z0-9])(KR|KOR)([^A-Za-z]|$)|Korea|Seoul|Busan|Incheon|Chuncheon)",
             icon: flagIcon("kr")
         },
         {
-            name: "英国",
+            name: "🇬🇧 英国",
             regex: "(?i)(英国|英國|伦敦|倫敦|曼彻斯特|曼徹斯特|爱丁堡|愛丁堡|🇬🇧|(^|[^A-Za-z0-9])(UK|GB|GBR)([^A-Za-z]|$)|United[ -]?Kingdom|England|London|Manchester|Edinburgh)",
             icon: flagIcon("gb")
         },
         {
-            name: "德国",
+            name: "🇩🇪 德国",
             regex: "(?i)(德国|德國|法兰克福|法蘭克福|柏林|慕尼黑|杜塞尔多夫|杜塞爾多夫|纽伦堡|紐倫堡|汉堡|漢堡|🇩🇪|(^|[^A-Za-z0-9])(DEU|DE-FRA)([^A-Za-z]|$)|Germany|Frankfurt|Berlin|Munich|Düsseldorf|Dusseldorf|Nuremberg|Hamburg)",
             codeRegex: "(^|[^A-Za-z0-9])DE([^A-Za-z]|$)",
             codeExclude: "(?i)Rio[ -]?de[ -]?Janeiro",
             icon: flagIcon("de")
         },
         {
-            name: "荷兰",
+            name: "🇳🇱 荷兰",
             regex: "(?i)(荷兰|荷蘭|阿姆斯特丹|鹿特丹|🇳🇱|(^|[^A-Za-z0-9])(NL|NLD)([^A-Za-z]|$)|Netherlands|Amsterdam|Rotterdam)",
             icon: flagIcon("nl")
         },
         {
-            name: "法国",
+            name: "🇫🇷 法国",
             regex: "(?i)(法国|法國|巴黎|马赛|馬賽|里昂|🇫🇷|(^|[^A-Za-z0-9])FR([^A-Za-z]|$)|France|Paris|Marseille|Lyon)",
             codeRegex: "(^|[^A-Za-z0-9])FRA([^A-Za-z]|$)",
             codeExclude: "(?i)(德国|德國|法兰克福|法蘭克福|🇩🇪|Germany|Frankfurt|(^|[^A-Za-z0-9])DEU?([^A-Za-z]|$))",
             icon: flagIcon("fr")
         },
         {
-            name: "加拿大",
+            name: "🇨🇦 加拿大",
             regex: "(?i)(加拿大|多伦多|多倫多|温哥华|溫哥華|蒙特利尔|蒙特利爾|卡尔加里|卡爾加里|🇨🇦|(^|[^A-Za-z0-9])CAN([^A-Za-z]|$)|Canada|Toronto|Vancouver|Montreal|Calgary)",
             codeRegex: "(^|[^A-Za-z0-9])CA([^A-Za-z]|$)",
             codeExclude: "(?i)(美国|美國|美西|美东|美東|加州|洛杉矶|洛杉磯|圣何塞|聖何塞|圣荷西|聖荷西|旧金山|舊金山|硅谷|矽谷|圣克拉拉|聖克拉拉|🇺🇸|(^|[^A-Za-z])(USA?|SFO|LAX|SJC)([^A-Za-z]|$)|United[ -]?States|California|Los[ -]?Angeles|San[ -]?Jose|Silicon[ -]?Valley|Fremont|San[ -]?Francisco|Santa[ -]?Clara)",
             icon: flagIcon("ca")
         },
         {
-            name: "澳大利亚",
+            name: "🇦🇺 澳大利亚",
             regex: "(?i)(澳大利亚|澳大利亞|澳洲|悉尼|雪梨|墨尔本|墨爾本|布里斯班|珀斯|阿德莱德|阿德萊德|🇦🇺|(^|[^A-Za-z0-9])AUS?([^A-Za-z]|$)|Australia|Sydney|Melbourne|Brisbane|Perth|Adelaide)",
             icon: flagIcon("au")
         },
         {
-            name: "马来西亚",
+            name: "🇲🇾 马来西亚",
             regex: "(?i)(马来西亚|馬來西亞|吉隆坡|新山|赛城|賽城|🇲🇾|(^|[^A-Za-z0-9])MYS([^A-Za-z]|$)|Malaysia|Kuala[ -]?Lumpur|Johor[ -]?Bahru|Cyberjaya)",
             codeRegex: "(^|[^A-Za-z0-9])MY([^A-Za-z]|$)",
             icon: flagIcon("my")
         },
         {
-            name: "泰国",
+            name: "🇹🇭 泰国",
             regex: "(?i)(泰国|泰國|曼谷|清迈|清邁|芭堤雅|芭提雅|🇹🇭|Thailand|Bangkok|Pattaya|Chiang[ -]?Mai|(^|[^A-Za-z0-9])THA([^A-Za-z]|$))",
             codeRegex: "(^|[^A-Za-z0-9])TH([^A-Za-z]|$)",
             icon: flagIcon("th")
         },
         {
-            name: "越南",
+            name: "🇻🇳 越南",
             regex: "(?i)(越南|河内|河內|胡志明|🇻🇳|(^|[^A-Za-z0-9])(VN|VNM)([^A-Za-z]|$)|Viet[ -]?Nam|Hanoi|Ho[ -]?Chi[ -]?Minh)",
             icon: flagIcon("vn")
         },
         {
-            name: "菲律宾",
+            name: "🇵🇭 菲律宾",
             regex: "(?i)(菲律宾|菲律賓|马尼拉|馬尼拉|宿务|宿霧|🇵🇭|(^|[^A-Za-z0-9])PH([^A-Za-z]|$)|Philippines|Manila|Cebu)",
             codeRegex: "(^|[^A-Za-z0-9])PHL([^A-Za-z]|$)",
             codeExclude: "(?i)(美国|美國|🇺🇸|(^|[^A-Za-z])USA?([^A-Za-z]|$)|United[ -]?States|Philadelphia)",
             icon: flagIcon("ph")
         },
         {
-            name: "印度尼西亚",
+            name: "🇮🇩 印度尼西亚",
             regex: "(?i)(印度尼西亚|印度尼西亞|印尼|雅加达|雅加達|泗水|🇮🇩|Indonesia|Jakarta|Surabaya|(^|[^A-Za-z0-9])IDN([^A-Za-z]|$))",
             codeRegex: "(^|[^A-Za-z0-9])ID([^A-Za-z:=：]|$)",
             codeExclude: "(?i)(Node|Server|Relay|Proxy|User|Client|Line|Group|Device|Account|Host)[ _-]+ID([^A-Za-z]|$)",
             icon: flagIcon("id")
         },
         {
-            name: "印度",
+            name: "🇮🇳 印度",
             regex: "(?i)(印度([^尼]|$)|新德里|孟买|孟買|班加罗尔|班加羅爾|金奈|海得拉巴|🇮🇳|(^|[^A-Za-z0-9])India([^A-Za-z]|$)|Mumbai|(New[ -]?)?Delhi|Bangalore|Chennai|Hyderabad)",
             codeRegex: "(^|[^A-Za-z0-9])(IN|IND)([^A-Za-z]|$)",
             codeExclude: "(?i)((Relay|Direct|Made|Server|Node|Proxy|Fast)[ _-]+IN([^A-Za-z]|$)|美国|美國|🇺🇸|(^|[^A-Za-z])USA?([^A-Za-z]|$)|United[ -]?States|Indiana|Indianapolis)",
             icon: flagIcon("in")
         },
         {
-            name: "土耳其",
+            name: "🇹🇷 土耳其",
             regex: "(?i)(土耳其|伊斯坦布尔|伊斯坦布爾|安卡拉|🇹🇷|(^|[^A-Za-z0-9])TUR([^A-Za-z]|$)|Turkey|T[üu]rk[iİı]ye|[Iİ]stanbul|Ankara)",
             // 大小写敏感：仅匹配大写 TR，并排除易与英文词冲突的大写未入表 ISO-2 国码（PT 豁免 禁/止/持 前缀防误杀 禁止PT/支持PT）
             codeRegex: "^(?!.*(?:(?:^|[^A-Za-z0-9])(?:NO|AT|IT|IS|BE)(?:[^A-Za-z]|$)|(?:^|[^A-Za-z0-9禁止持])PT(?:[^A-Za-z]|$))).*(^|[^A-Za-z0-9])TR([^A-Za-z]|$)",
@@ -369,53 +369,53 @@ function main(params, profileName) {
             icon: flagIcon("tr")
         },
         {
-            name: "阿联酋",
+            name: "🇦🇪 阿联酋",
             regex: "(?i)(阿联酋|阿聯酋|迪拜|杜拜|阿布扎比|阿布達比|🇦🇪|(^|[^A-Za-z])(UAE|AE)([^A-Za-z]|$)|Emirates|Dubai|Abu[ -]?Dhabi)",
             icon: flagIcon("ae")
         },
         {
-            name: "巴西",
+            name: "🇧🇷 巴西",
             regex: "(?i)(巴西|圣保罗|聖保羅|里约|里約|🇧🇷|(^|[^A-Za-z0-9])BRA?([^A-Za-z]|$)|Brazil|Brasil|(Sao|São)[ -]?Paulo|Rio[ -]?de[ -]?Janeiro|(^|[^A-Za-z0-9])Rio([^A-Za-z]|$))",
             icon: flagIcon("br")
         },
         {
-            name: "阿根廷",
+            name: "🇦🇷 阿根廷",
             regex: "(?i)(阿根廷|布宜诺斯艾利斯|布宜諾斯艾利斯|🇦🇷|(^|[^A-Za-z0-9])ARG?([^A-Za-z]|$)|Argentina|Buenos[ -]?Aires)",
             icon: flagIcon("ar")
         },
         {
-            name: "孟加拉",
+            name: "🇧🇩 孟加拉",
             regex: "(?i)(孟加拉|孟加拉國|达卡|達卡|🇧🇩|(^|[^A-Za-z0-9])(BD|BGD)([^A-Za-z]|$)|Bangladesh|Dhaka)",
             icon: flagIcon("bd")
         }
     ];
 
     const apps = [
-        { name: "AI", icon: "ChatGPT.png", defaultSelected: "美国" },
-        { name: "Apple", icon: "Apple.png", defaultSelected: "直连" },
-        { name: "GitHub", icon: "GitHub.png" },
-        { name: "Google", icon: "Google_Search.png" },
-        { name: "Microsoft", icon: "Microsoft.png", defaultSelected: "直连" },
-        { name: "PayPal", icon: "PayPal.png" },
-        { name: "Spotify", icon: "Spotify.png" },
-        { name: "Steam", icon: "Steam.png" },
-        { name: "Telegram", icon: "Telegram_X.png" },
-        { name: "TikTok", icon: "TikTok_1.png" },
-        { name: "TV", icon: "Netflix.png" },
-        { name: "X", icon: "X.png" },
-        { name: "YouTube", icon: "YouTube.png" }
+        { name: "🤖 AI", icon: "ChatGPT.png", defaultSelected: "🇺🇸 美国" },
+        { name: "🍎 Apple", icon: "Apple.png", defaultSelected: "🎯 直连" },
+        { name: "🐙 GitHub", icon: "GitHub.png" },
+        { name: "🔍 Google", icon: "Google_Search.png" },
+        { name: "🪟 Microsoft", icon: "Microsoft.png", defaultSelected: "🎯 直连" },
+        { name: "💳 PayPal", icon: "PayPal.png" },
+        { name: "🎵 Spotify", icon: "Spotify.png" },
+        { name: "🎮 Steam", icon: "Steam.png" },
+        { name: "📨 Telegram", icon: "Telegram_X.png" },
+        { name: "🎬 TikTok", icon: "TikTok_1.png" },
+        { name: "📺 TV", icon: "Netflix.png" },
+        { name: "🐦 X", icon: "X.png" },
+        { name: "🎥 YouTube", icon: "YouTube.png" }
     ];
 
     const OWN_GROUPS = [
-        "代理",
-        "智能选择",
-        "静态",
-        "直连",
-        "AdBlock",
-        "自建节点",
-        "链式落地",
+        "🚀 代理",
+        "⚡ 智能选择",
+        "📦 静态",
+        "🎯 直连",
+        "🚫 AdBlock",
+        "🔧 自建节点",
+        "🔗 链式落地",
         DIALER_PROXY_NAME,
-        "兜底",
+        "🐟 兜底",
         ...apps.map(app => app.name)
     ];
 
@@ -1679,8 +1679,8 @@ function main(params, profileName) {
             INHERIT_SUB_DNS && !hasFallbackComplexity && subNS.length > 0
                 ? [...new Set(subNS)]
                 : [
-                      "https://1.1.1.1/dns-query#代理",
-                      "https://8.8.8.8/dns-query#代理"
+                      "https://1.1.1.1/dns-query#🚀 代理",
+                      "https://8.8.8.8/dns-query#🚀 代理"
                   ],
         // DIRECT 命中且未被 policy 覆盖的域名用国内明文 DNS；DoH 在部分环境会反复回退 default-nameserver，拖高延迟
         "direct-nameserver": [...CN_DNS_PLAIN],
@@ -1718,17 +1718,17 @@ function main(params, profileName) {
                 ...(ENABLE_GROUP_DNS_POLICY
                     ? Object.fromEntries(
                           [
-                              ["youtube-domain", "YouTube"],
-                              ["twitter-domain", "X"],
-                              ["tiktok-domain", "TikTok"],
-                              ["telegram-domain", "Telegram"],
-                              ["spotify-domain", "Spotify"],
-                              ["ai-domain", "AI"],
-                              ["github-domain", "GitHub"],
-                              ["steam-domain", "Steam"],
-                              ["paypal-domain", "PayPal"],
-                              ["tv-domain", "TV"],
-                              ["google-domain", "Google"]
+                              ["youtube-domain", "🎥 YouTube"],
+                              ["twitter-domain", "🐦 X"],
+                              ["tiktok-domain", "🎬 TikTok"],
+                              ["telegram-domain", "📨 Telegram"],
+                              ["spotify-domain", "🎵 Spotify"],
+                              ["ai-domain", "🤖 AI"],
+                              ["github-domain", "🐙 GitHub"],
+                              ["steam-domain", "🎮 Steam"],
+                              ["paypal-domain", "💳 PayPal"],
+                              ["tv-domain", "📺 TV"],
+                              ["google-domain", "🔍 Google"]
                           ].map(([rs, group]) => [
                               `rule-set:${rs}`,
                               [
@@ -2072,8 +2072,8 @@ function main(params, profileName) {
     const customGroupName =
         customProxyNames.length > 0
             ? ENABLE_CHAIN_PROXY
-                ? "链式落地"
-                : "自建节点"
+                ? "🔗 链式落地"
+                : "🔧 自建节点"
             : null;
     const chainGroupName =
         ENABLE_CHAIN_PROXY && customProxyNames.length > 0
@@ -2088,21 +2088,21 @@ function main(params, profileName) {
         type: "select",
         icon: qureIcon("Global.png"),
         proxies: [
-            "代理",
-            ...(hasGlobalSmart ? ["智能选择"] : []),
-            "静态",
+            "🚀 代理",
+            ...(hasGlobalSmart ? ["⚡ 智能选择"] : []),
+            "📦 静态",
             ...apps.map(app => app.name),
             ...activeRegionNames,
             ...(customGroupName ? [customGroupName] : []),
             ...(chainGroupName ? [chainGroupName] : []),
-            "兜底",
-            "直连"
+            "🐟 兜底",
+            "🎯 直连"
         ]
     });
 
     // 代理：地区优选组 → 全局优选 → 自定义/链式落地 → 静态 → 直连
     groups.push({
-        name: "代理",
+        name: "🚀 代理",
         type: "select",
         icon: qureIcon("Proxy.png"),
         proxies:
@@ -2110,28 +2110,28 @@ function main(params, profileName) {
                 ? hasActiveRegions
                     ? [
                           ...activeRegionNames,
-                          ...(hasGlobalSmart ? ["智能选择"] : []),
+                          ...(hasGlobalSmart ? ["⚡ 智能选择"] : []),
                           ...(customGroupName ? [customGroupName] : []),
-                          "静态",
-                          "直连"
+                          "📦 静态",
+                          "🎯 直连"
                       ]
                     : [
-                          ...(hasGlobalSmart ? ["智能选择"] : []),
+                          ...(hasGlobalSmart ? ["⚡ 智能选择"] : []),
                           ...(customGroupName ? [customGroupName] : []),
-                          "静态",
-                          "直连"
+                          "📦 静态",
+                          "🎯 直连"
                       ]
                 : [
                       ...(customGroupName ? [customGroupName] : []),
                       "REJECT",
-                      "直连"
+                      "🎯 直连"
                   ],
         "empty-fallback": "REJECT"
     });
 
     if (hasGlobalSmart) {
         groups.push({
-            name: "智能选择",
+            name: "⚡ 智能选择",
             type: "url-test",
             hidden: true,
             icon: qureIcon("Auto.png"),
@@ -2149,7 +2149,7 @@ function main(params, profileName) {
 
     // 静态：包含全部有效订阅节点，供手动直选单节点
     groups.push({
-        name: "静态",
+        name: "📦 静态",
         type: "select",
         icon: qureIcon("Static.png"),
         proxies: usableNames.length > 0 ? [...usableNames] : ["REJECT"],
@@ -2174,10 +2174,10 @@ function main(params, profileName) {
             proxies:
                 usableNames.length > 0
                     ? [
-                          "代理",
-                          ...(hasGlobalSmart ? ["智能选择"] : []),
+                          "🚀 代理",
+                          ...(hasGlobalSmart ? ["⚡ 智能选择"] : []),
                           ...activeRegionNames,
-                          "静态",
+                          "📦 静态",
                           ...usableNames
                       ]
                     : ["REJECT"],
@@ -2187,7 +2187,7 @@ function main(params, profileName) {
 
     // 直连：支持在面板上切换双栈与 IPv4 / IPv6 偏好
     groups.push({
-        name: "直连",
+        name: "🎯 直连",
         type: "select",
         icon: qureIcon("Direct.png"),
         url: TEST_URL_DIRECT,
@@ -2196,16 +2196,16 @@ function main(params, profileName) {
 
     // AdBlock：规则层去广告开关，遇到误拦可直接切 PASS 放行
     groups.push({
-        name: "AdBlock",
+        name: "🚫 AdBlock",
         type: "select",
         icon: qureIcon("Advertising.png"),
         proxies: ["REJECT", "REJECT-DROP", "PASS"]
     });
 
     const appProxiesList = [
-        "代理",
-        "直连",
-        ...(hasGlobalSmart ? ["智能选择"] : []),
+        "🚀 代理",
+        "🎯 直连",
+        ...(hasGlobalSmart ? ["⚡ 智能选择"] : []),
         ...(customGroupName ? [customGroupName] : []),
         ...activeRegionNames
     ];
@@ -2243,7 +2243,7 @@ function main(params, profileName) {
 
     // 兜底必须保持为最后一个策略组，默认出口为代理
     groups.push({
-        name: "兜底",
+        name: "🐟 兜底",
         type: "select",
         icon: qureIcon("Final.png"),
         proxies: [...appProxiesList, ...unmatchedNames]
@@ -2481,13 +2481,13 @@ function main(params, profileName) {
         "DOMAIN-SUFFIX,msftncsi.com,DIRECT",
         "DOMAIN,lancache.steamcontent.com,DIRECT",
         "RULE-SET,private-ip,DIRECT,no-resolve",
-        "RULE-SET,ads-domain,AdBlock",
+        "RULE-SET,ads-domain,🚫 AdBlock",
         // 群晖官方服务及其 DDNS 直连；须早于 proxy-domain 和 MATCH
-        "RULE-SET,synology-domain,直连",
+        "RULE-SET,synology-domain,🎯 直连",
         // 游戏平台及 Apple / Microsoft 中国大陆服务直连；须早于 Steam / Apple / Microsoft 分流组
-        "RULE-SET,games-download-cn-domain,直连",
-        "RULE-SET,apple-cn-domain,直连",
-        "RULE-SET,microsoft-cn-domain,直连",
+        "RULE-SET,games-download-cn-domain,🎯 直连",
+        "RULE-SET,apple-cn-domain,🎯 直连",
+        "RULE-SET,microsoft-cn-domain,🎯 直连",
         // 系统对时优先于业务分流：很多节点丢弃/限制 UDP 123，时间偏差会连带导致全局 TLS 证书校验失败
         "AND,((DST-PORT,123),(NETWORK,udp)),DIRECT",
         ...(BLOCK_QUIC
@@ -2496,31 +2496,31 @@ function main(params, profileName) {
               ]
             : []),
 
-        "RULE-SET,youtube-domain,YouTube",
-        "RULE-SET,twitter-domain,X",
-        "RULE-SET,tiktok-domain,TikTok",
-        "RULE-SET,telegram-domain,Telegram",
+        "RULE-SET,youtube-domain,🎥 YouTube",
+        "RULE-SET,twitter-domain,🐦 X",
+        "RULE-SET,tiktok-domain,🎬 TikTok",
+        "RULE-SET,telegram-domain,📨 Telegram",
         // Telegram IP 段加 no-resolve，避免域名流量中途触发同步 DNS 解析
-        "RULE-SET,telegram-ip,Telegram,no-resolve",
-        "RULE-SET,spotify-domain,Spotify",
-        "RULE-SET,ai-domain,AI",
-        "RULE-SET,github-domain,GitHub",
-        "RULE-SET,steam-domain,Steam",
-        "RULE-SET,paypal-domain,PayPal",
+        "RULE-SET,telegram-ip,📨 Telegram,no-resolve",
+        "RULE-SET,spotify-domain,🎵 Spotify",
+        "RULE-SET,ai-domain,🤖 AI",
+        "RULE-SET,github-domain,🐙 GitHub",
+        "RULE-SET,steam-domain,🎮 Steam",
+        "RULE-SET,paypal-domain,💳 PayPal",
 
-        "RULE-SET,tv-domain,TV",
+        "RULE-SET,tv-domain,📺 TV",
 
-        "RULE-SET,google-domain,Google",
-        "RULE-SET,apple-domain,Apple",
-        "RULE-SET,microsoft-domain,Microsoft",
+        "RULE-SET,google-domain,🔍 Google",
+        "RULE-SET,apple-domain,🍎 Apple",
+        "RULE-SET,microsoft-domain,🪟 Microsoft",
 
-        "RULE-SET,proxy-domain,代理",
+        "RULE-SET,proxy-domain,🚀 代理",
 
-        "RULE-SET,cn-domain,直连",
+        "RULE-SET,cn-domain,🎯 直连",
 
-        "RULE-SET,cn-ip,直连",
+        "RULE-SET,cn-ip,🎯 直连",
 
-        "MATCH,兜底",
+        "MATCH,🐟 兜底",
         // 当兜底所选节点不支持 UDP（udp: false）时，mihomo 会跳过 MATCH 继续向下匹配并默认回退 DIRECT；
         // 后置 UDP 拒接防止非 UDP 节点泄漏真实 IP（兜底切换为 DIRECT 时已于 MATCH 命中返回，不受影响）
         "NETWORK,UDP,REJECT"

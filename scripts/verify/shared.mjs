@@ -208,21 +208,21 @@ const QURE_ICON_BASE =
     `https://cdn.jsdmirror.com/gh/Koolson/Qure@${QURE_ICON_SHA}/IconSet/Color`;
 const QX_PARSER_SHA = "a1b1abb361b2f8b809cbba9da46e4cffccb0e27a";
 const BUSINESS_GROUP_ORDER = [
-    "AI", "Apple", "GitHub", "Google", "Microsoft", "PayPal",
-    "Spotify", "Steam", "Telegram", "TikTok", "TV", "X", "YouTube"
+    "🤖 AI", "🍎 Apple", "🐙 GitHub", "🔍 Google", "🪟 Microsoft", "💳 PayPal",
+    "🎵 Spotify", "🎮 Steam", "📨 Telegram", "🎬 TikTok", "📺 TV", "🐦 X", "🎥 YouTube"
 ];
 const CORE_FLAG_CODES = ["hk", "jp", "sg", "tw", "us"];
 const REGION_ORDER = [
-    "香港", "日本", "新加坡", "台湾", "美国",
-    "韩国", "英国", "德国", "荷兰", "法国", "加拿大", "澳大利亚",
-    "马来西亚", "泰国", "越南", "菲律宾", "印度尼西亚", "印度",
-    "土耳其", "阿联酋", "巴西", "阿根廷", "孟加拉"
+    "🇭🇰 香港", "🇯🇵 日本", "🇸🇬 新加坡", "🇹🇼 台湾", "🇺🇸 美国",
+    "🇰🇷 韩国", "🇬🇧 英国", "🇩🇪 德国", "🇳🇱 荷兰", "🇫🇷 法国", "🇨🇦 加拿大", "🇦🇺 澳大利亚",
+    "🇲🇾 马来西亚", "🇹🇭 泰国", "🇻🇳 越南", "🇵🇭 菲律宾", "🇮🇩 印度尼西亚", "🇮🇳 印度",
+    "🇹🇷 土耳其", "🇦🇪 阿联酋", "🇧🇷 巴西", "🇦🇷 阿根廷", "🇧🇩 孟加拉"
 ];
 const REGION_ICON_CODES = {
-    香港: "hk", 日本: "jp", 新加坡: "sg", 台湾: "tw", 美国: "us",
-    韩国: "kr", 英国: "gb", 德国: "de", 荷兰: "nl", 法国: "fr", 加拿大: "ca", 澳大利亚: "au",
-    马来西亚: "my", 泰国: "th", 越南: "vn", 菲律宾: "ph", 印度尼西亚: "id", 印度: "in",
-    土耳其: "tr", 阿联酋: "ae", 巴西: "br", 阿根廷: "ar", 孟加拉: "bd"
+    "🇭🇰 香港": "hk", "🇯🇵 日本": "jp", "🇸🇬 新加坡": "sg", "🇹🇼 台湾": "tw", "🇺🇸 美国": "us",
+    "🇰🇷 韩国": "kr", "🇬🇧 英国": "gb", "🇩🇪 德国": "de", "🇳🇱 荷兰": "nl", "🇫🇷 法国": "fr", "🇨🇦 加拿大": "ca", "🇦🇺 澳大利亚": "au",
+    "🇲🇾 马来西亚": "my", "🇹🇭 泰国": "th", "🇻🇳 越南": "vn", "🇵🇭 菲律宾": "ph", "🇮🇩 印度尼西亚": "id", "🇮🇳 印度": "in",
+    "🇹🇷 土耳其": "tr", "🇦🇪 阿联酋": "ae", "🇧🇷 巴西": "br", "🇦🇷 阿根廷": "ar", "🇧🇩 孟加拉": "bd"
 };
 
 function assertCirclePngFlags(content, client) {
@@ -389,13 +389,13 @@ function assertScriptCrossReferences(out, label, extraBuiltins = []) {
     assertSnifferSkipDstAddress(out.sniffer, label);
     assertMrsRuleSets(providers, out.rules, label);
     assertAIBeforeGithub(out.rules, label);
-    assert.ok(out.rules.includes("RULE-SET,tv-domain,TV"), `${label} 缺少 tv-domain 聚合规则`);
+    assert.ok(out.rules.includes("RULE-SET,tv-domain,📺 TV"), `${label} 缺少 tv-domain 聚合规则`);
     assert.ok(out.rules.includes("AND,((DST-PORT,123),(NETWORK,udp)),DIRECT"), `${label} 缺少 NTP 直连规则`);
 
     for (const [cnRule, mainRule] of [
-        ["RULE-SET,games-download-cn-domain,直连", "RULE-SET,steam-domain,Steam"],
-        ["RULE-SET,apple-cn-domain,直连", "RULE-SET,apple-domain,Apple"],
-        ["RULE-SET,microsoft-cn-domain,直连", "RULE-SET,microsoft-domain,Microsoft"]
+        ["RULE-SET,games-download-cn-domain,🎯 直连", "RULE-SET,steam-domain,🎮 Steam"],
+        ["RULE-SET,apple-cn-domain,🎯 直连", "RULE-SET,apple-domain,🍎 Apple"],
+        ["RULE-SET,microsoft-cn-domain,🎯 直连", "RULE-SET,microsoft-domain,🪟 Microsoft"]
     ]) {
         const cnIdx = out.rules.indexOf(cnRule);
         const mainIdx = out.rules.indexOf(mainRule);
@@ -626,26 +626,26 @@ function assertRegionFixtures(runMainWithMinOne, label, expectedRegionType) {
             .map(g => [g.name, g.proxies])
     );
 
-    assert.deepEqual(byRegion.get("泰国"), ["TH 01"], `${label}: HK 4th 不应误归 泰国`);
-    assert.deepEqual(byRegion.get("德国"), ["DE 01"], `${label}: Rio de Janeiro 不应误归 德国`);
-    assert.deepEqual(byRegion.get("巴西"), ["Rio de Janeiro"], `${label}: Rio de Janeiro 应归 巴西`);
-    assert.deepEqual(byRegion.get("印度"), ["IN 01"], `${label}: Relay in/IN HK 不应误归 印度`);
-    assert.deepEqual(byRegion.get("印度尼西亚"), ["ID 01"], `${label}: Node ID 01 不应误归 印度尼西亚`);
-    assert.deepEqual(byRegion.get("马来西亚"), ["MY 01"], `${label}: My HK 不应误归 马来西亚`);
-    assert.deepEqual(byRegion.get("加拿大"), ["CA 01"], `${label}: US-CA / 洛杉矶-CA-01 / 加州-CA-01 / SFO-CA-01 不应误归 加拿大`);
+    assert.deepEqual(byRegion.get("🇹🇭 泰国"), ["TH 01"], `${label}: HK 4th 不应误归 泰国`);
+    assert.deepEqual(byRegion.get("🇩🇪 德国"), ["DE 01"], `${label}: Rio de Janeiro 不应误归 德国`);
+    assert.deepEqual(byRegion.get("🇧🇷 巴西"), ["Rio de Janeiro"], `${label}: Rio de Janeiro 应归 巴西`);
+    assert.deepEqual(byRegion.get("🇮🇳 印度"), ["IN 01"], `${label}: Relay in/IN HK 不应误归 印度`);
+    assert.deepEqual(byRegion.get("🇮🇩 印度尼西亚"), ["ID 01"], `${label}: Node ID 01 不应误归 印度尼西亚`);
+    assert.deepEqual(byRegion.get("🇲🇾 马来西亚"), ["MY 01"], `${label}: My HK 不应误归 马来西亚`);
+    assert.deepEqual(byRegion.get("🇨🇦 加拿大"), ["CA 01"], `${label}: US-CA / 洛杉矶-CA-01 / 加州-CA-01 / SFO-CA-01 不应误归 加拿大`);
     assert.deepEqual(
-        byRegion.get("土耳其"),
+        byRegion.get("🇹🇷 土耳其"),
         ["TR 01 | 禁止PT", "TÜRKİYE 02", "İstanbul 03"],
         `${label}: HK-TR01 / HONG KONG TR01 / Switzerland TR01 不应误归 土耳其，土耳其带点 İ 与 禁止PT 应准确命中 土耳其`
     );
-    assert.deepEqual(byRegion.get("阿联酋"), ["AE01"], `${label}: AE01 应归 阿联酋，AEAD 01 不应误归 阿联酋`);
+    assert.deepEqual(byRegion.get("🇦🇪 阿联酋"), ["AE01"], `${label}: AE01 应归 阿联酋，AEAD 01 不应误归 阿联酋`);
     assert.deepEqual(
-        byRegion.get("美国"),
+        byRegion.get("🇺🇸 美国"),
         ["SFO-CA-01", "US-CA", "加州-CA-01", "洛杉矶-CA-01"],
         `${label}: 美国加州节点应全部归 美国`
     );
     assert.deepEqual(
-        byRegion.get("香港"),
+        byRegion.get("🇭🇰 香港"),
         ["HK 4th", "HK-TR01", "HONG KONG TR01", "My HK", "Relay IN HK", "Relay in HK"],
         `${label}: 香港 组应包含全部香港节点`
     );
